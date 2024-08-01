@@ -1,0 +1,17 @@
+# config.toml
+
+[user]
+username = "iamk1ng"
+password = "wrz123456"
+
+[img]
+float_region = [568,559,730,721]
+
+[icons]
+ready = "ready"
+
+
+[game]
+language = 'zh-CN'
+unmarked_release_enabled = false
+page_wait_max_time = 10  # 单位：秒，流程切换页面时，最多等待加载的时间，超出后重新检测状态，并退出当前流程。

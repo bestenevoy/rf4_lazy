@@ -10,7 +10,10 @@ import platform
 from ctypes import windll
 from ctypes.wintypes import RECT, HWND
 import time
-
+from utils.state import State, Rods
+from src.ai import FloatRodDetect
+from utils import load_config
+config = load_config()
 SetWindowPos = windll.user32.SetWindowPos
 GetClientRect = windll.user32.GetClientRect
 GetWindowRect = windll.user32.GetWindowRect
@@ -106,9 +109,11 @@ class Window(object):
             x1, y1: 相对rf4窗口的起始位置
             x2, y2: 相对rf4窗口的结束位置
         """
-        return self._crop_region_by_abs(*self.parse_abs_pos((x1, y1)), x2-x1, y2-y1).save(save_path)
+        img = self._crop_region_by_abs(*self.parse_abs_pos((x1, y1)), x2-x1, y2-y1)
+        img.save(save_path)
+        return img
 
-    @cost_time
+    # @cost_time
     def locate_img(self, img, region=None, grayscale=True, confidence=0.9):
         """
         args:
@@ -157,12 +162,12 @@ class Rf4Window10Patch(object):
         """钓具已经准备好了"""
         return self.locate_img('./media/ready.png',region=(380, 746, 541, 764), confidence=0.9)
 
+    def check_at_home(self):
+        return self.locate_img('./media/zh-CN/home.png', confidence=0.9)
+
     def _check_status_200(self):
         """钓具已经准备好了"""
-        xy = self.locate_img('./media/ready.png',region=(380, 746, 541, 764), confidence=0.9)
-        r1 = self.locate_img('./media/CN/home.png', confidence=0.9)
-        # r2 = self.locate_img('./media/CN/waiting.png', confidence=0.9)
-        return xy and r1
+        return self.locate_img('./media/ready.png',region=(380, 746, 541, 764), confidence=0.9)
 
     def crop_status_400(self):
         """鱼饵未设定"""
@@ -291,12 +296,12 @@ class Rf4Window11Patch(object):
     def _check_backspace(self):
         return self.locate_img(self.state_backspace_img, region=self.state_backspace, confidence=0.6)
 
-if _system == 'win11':
-    Rf4WindowPatch = Rf4Window11Patch
-else:
-    Rf4WindowPatch = Rf4Window10Patch
+# if _system == 'win11':
+#     Rf4WindowPatch = Rf4Window11Patch
+# else:
+#     Rf4WindowPatch = Rf4Window10Patch
 
-class Rf4Window(Window, Rf4WindowPatch):
+class Rf4Window(Window, Rf4Window10Patch):
 
     # WINDOW_NAME = "DeepL"
     # CLASS_NAME = None
@@ -317,6 +322,11 @@ class Rf4Window(Window, Rf4WindowPatch):
         self.power_percent = 0
 
         self.yugan_number = 0
+        
+        self.float_detect = FloatRodDetect(rf4_window=self, model_path=config['game']['float_model_path'])
+        self.time_point = 0
+        self.state = State.Unknown
+        self.exit_wait_bite = False
 
         
         def __spin_line_shift(tag='fangche'):
@@ -415,7 +425,7 @@ class Rf4Window(Window, Rf4WindowPatch):
         self.right_mouse_ctrl.down()
 
     def stop_pull_line_right(self):
-        if self.right_mouse_ctrl.is_press and self.STATUS != 666:
+        if self.right_mouse_ctrl.is_press and (self.STATUS != 666 or self.state != State.Bite):
             self.logger.info('>?鱼儿脱勾了')
         self.right_mouse_ctrl.up()
 
@@ -454,9 +464,10 @@ class Rf4Window(Window, Rf4WindowPatch):
 
 
     def try_ruhu(self, callback=None, fail_call=None):
-        if not self.STATUS == 666:
-            # print("状态不对，入户失败")
-            return 
+        if self.state != State.Bite:
+            if not self.STATUS == 666:
+                # print("状态不对，入户失败")
+                return 
 
         if self._check_space():
             time.sleep(0.5)
@@ -464,6 +475,7 @@ class Rf4Window(Window, Rf4WindowPatch):
             self.logger.info("鱼已入户")
             self.keyboard_space.press()
             time.sleep(0.5)
+            self.to_state(State.Home)
             if callback: callback()
         else:
             if fail_call:
@@ -490,10 +502,6 @@ class Rf4Window(Window, Rf4WindowPatch):
     def to_place_yugan(self):
         while True:
             return
-        
-
-    def place_float_rod(self):
-        pass
 
     def place_spin_rod(self):
         pass
@@ -744,6 +752,195 @@ class Rf4Window(Window, Rf4WindowPatch):
 
         return False
 
+
+    def get_rf4_status_client(self):
+        if self._check_status_200():
+            return State.Ready
+        if self._check_status_404():
+            return State.Breakdown
+        if self._check_status_401():
+            return State.Unassembled
+        if self._check_status_400():
+            return State.NoBait
+        if self.check_at_home():
+            return State.Home
+        return State.Unknown
+
+    def place_float_rod(self):
+        # 放置手竿
+        self.logger.info("放置手竿")
+        # x, y = pyautogui.position()
+        # pyautogui.mouseDown(x, y, button='left')
+        self.left_mouse_ctrl.down()
+        # pydirectinput.moveRel(xOffset=0, yOffset=120 * 1, relative=True)
+        time.sleep(1)  # 模拟鼠标力度
+        self.left_mouse_ctrl.up()
+        time.sleep(3)  # 等待出完线
+        self.to_state(State.WaitBite)
+
+    def stop_all(self):
+        self.all_stop()
+
+    def is_fish_on_hook(self):
+        return self.locate_img(self.state_fish_img, self.state_fish_region, confidence=0.7)
+
+    def to_state(self, state: State):
+        if state == self.state: 
+            return False
+        self.state = state
+        self.logger.info(f"状态转移=>{self.state}")
+        return True
+
+    def float_rod(self, temp='./temp'):
+        """检查鱼竿状态, 水底杆"""
+
+        if self.is_pause:
+            self.all_stop(tag='', log=False)
+            time.sleep(1)
+            return
+
+        state = self.state
+        if state in State.Unknown | State.Home:
+            state = self.get_rf4_status_client()
+        self.float_detect.reset_state()
+        match state:
+            case State.Unassembled:
+                # 杆子未组装，或者鱼饵未装备
+                self.all_stop(tag=f'status=>{State.Unassembled.name}')
+                # self.try_ruhu()
+                if self.to_state(State.Unassembled):
+                    self.logger.info("鱼竿未就绪")
+                    self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
+                    exit(0)
+
+            case State.NoBait:
+                # 杆子未组装，或者鱼饵未装备
+                self.all_stop(tag=f'status=>{State.Unassembled.name}')
+                # self.try_ruhu()
+                if self.to_state(State.NoBait):
+                    self.logger.info("鱼饵未就绪")
+                    self.logger.info("鱼饵未就绪，退出脚本模式")
+                    exit(0)
+
+            case State.Breakdown:
+                # 杆子未组装，鱼饵未装备
+                if self.to_state(State.Breakdown):
+                    self.all_stop(tag=f'status=>{State.Breakdown}')
+                    self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
+                    exit(0)
+
+            case State.Ready:
+                self.all_stop(tag=f'status=>{State.Ready}')
+                # self.try_ruhu()
+                self.logger.info("杆子已就绪")
+                self.place_float_rod()
+                self.exit_wait_bite = False
+
+            case State.Home:
+                """检测在等待中时
+                """
+                self.stop_all()
+                # self.try_ruhu(callback=self.place_float_rod)
+                if self.change_status(State.Home):
+                    self.logger.info("无鱼竿状态")
+                return True
+
+            case State.WaitBite:
+                # if self.exit_wait_bite:
+                #     self.to_state(State.Home)
+                #     return
+                print('State.WaitBite')
+                import os
+                import shutil
+                count = 0
+                region = (568,559,729,720)
+                ai_is_hook = False
+                print("imgs", len(self.float_detect.float_data.image_list))
+                while not ai_is_hook and not self.exit_wait_bite:
+                    # print('截图间隔', time.time() - self.time_point)
+                    img = self.crop_img(*region, save_path=f'./{temp}/{count}.png')
+                    self.time_point = time.time()
+                    ai_is_hook = self.float_detect.is_hook(img)
+                    time.sleep(0.09)
+                    if ai_is_hook: print('ai_is_hook', ai_is_hook)
+                    count += 1
+                self.exit_wait_bite = False
+                self.float_detect.reset_state()
+                if count < 4:
+                    """删除文件"""
+                    filelist = os.listdir(temp) 
+                    for file in filelist:
+                        os.remove(os.path.join(temp, file))
+                    count = 0
+                if ai_is_hook:
+                    print('pull_line', ai_is_hook)
+                    self.pull_line()
+                    self.pull_line_right()
+                time.sleep(1.5)
+                is_hook = self.is_fish_on_hook()
+                # 提杆
+                if count > 0:
+                    if is_hook:
+                        """检测到有鱼"""
+                        path = get_dir_name(1)
+                    else:
+                        """检测到没鱼"""
+                        path = get_dir_name(0)
+                    os.mkdir(path)
+                    filelist = os.listdir(temp)      #列出该目录下的所有文件,listdir返回的文件列表是不包含路径的。
+                    # print(filelist)
+                    for file in filelist:
+                        src = os.path.join(temp, file)
+                        dst = os.path.join(path, file)
+                        shutil.move(src, dst)
+
+                # 只能转移到 Bite
+                if is_hook:
+                    is_change = self.to_state(State.Bite)
+                    self.eval_force()
+                    self.pull_line()   # 水底上鱼就收线，然后重新抛竿
+                    self.pull_line_right()
+                    self.check_pull_line_is_need_shift()
+                    if is_change: self.logger.info("手竿已上鱼") # NoQA
+                    return
+                else:
+                    _state = self.get_rf4_status_client()
+                    while _state != state.Ready:
+                        _state = self.get_rf4_status_client()
+                        print('check_status_ready', _state)
+                        self.stop_pull_line_right()
+                        time.sleep(1)
+                    self.to_state(State.Ready)
+                    self.stop_all()
+                    return
+
+            case State.Bite:
+                on_status = self.is_fish_on_hook()
+                if not on_status:
+                    time.sleep(1)
+                    self.stop_all()
+                    at_home = self.check_at_home()
+
+                    if at_home:
+                        # 浮子杆重新抛竿
+                        _state = self.get_rf4_status_client()
+                        while _state not in State.Ready | State.Breakdown | State.NoBait | State.Unassembled:
+                            self.pull_line()
+                            _state = self.get_rf4_status_client()
+                        self.to_state(_state)
+                        self.stop_all()
+                    else:
+                        while self.state != State.Home:
+                            self.try_ruhu()
+                            time.sleep(1)
+                    return
+
+                self.eval_force()
+                self.check_pull_line_is_need_shift()
+            case _:
+                self.logger.error(state)
+
+
     def while_check_state(self):
         while True:
             """
@@ -775,3 +972,10 @@ class Rf4Window(Window, Rf4WindowPatch):
         self.all_stop()
         self.yugan_number = num
         self.STATUS = -999
+
+
+import datetime
+
+
+def get_dir_name(tag):
+    return "./datasets/" + datetime.datetime.now().strftime('float_%Y%m%d-%H%M%S') + f'_{tag}'

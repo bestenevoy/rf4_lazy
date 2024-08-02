@@ -15,3 +15,10 @@ ready = "ready"
 language = 'zh-CN'
 unmarked_release_enabled = false
 page_wait_max_time = 10  # 单位：秒，流程切换页面时，最多等待加载的时间，超出后重新检测状态，并退出当前流程。
+
+float_model_path = "./models/best_float_model_aug_samples_200_20fps_01_acc_90.pth"
+
+
+[float_ai]
+epochs = 20
+frames = 20

@@ -13,7 +13,7 @@ from src.window import Window
 logger = get_logger()
 parser = argparse.ArgumentParser(description='这是一个命令行参数示例')
 
-parser.add_argument('-m','--mode', type=str, help='选择运行模式', default='main', choices=['main', 'fangche', 'shuidi', 'test', 'crop', 'train', 'gather_float_img'])
+parser.add_argument('-m','--mode', type=str, help='选择运行模式', default='main', choices=['main', 'fangche', 'shuidi', 'test', 'crop', 'train', 'gather_float_img', 'float_rod'])
 parser.add_argument('-c','--client', type=str, help='选择客户端', default='client', choices=['client', 'steam'])
 parser.add_argument('-sys','--system',  type=str, help='系统', default='win11', choices=['win11', 'win10'])
 parser.add_argument('--save_name', type=str, help='截图名称', default='test')
@@ -53,10 +53,10 @@ if __name__ == '__main__':
             print("当前鱼竿：", x.name)
             rf4_window.change_yugan(int(x.name))
 
+    keyboard.add_hotkey(hotkey_stop, change_pause, args=(True,))
+    keyboard.add_hotkey(hotkey_start, change_pause, args=(False,))
     match args.mode:
         case 'main':
-            keyboard.add_hotkey(hotkey_stop, change_pause, args=(True,))
-            keyboard.add_hotkey(hotkey_start, change_pause, args=(False,))
             keyboard.hook(change_yugan)
             keyboard.add_hotkey(hotkey_screenshot, crop_screenshot_to_save)
 
@@ -108,6 +108,23 @@ if __name__ == '__main__':
             while True:
                 time.sleep(0.2)
 
+        case 'float_rod':
+            # python main.py -m float_rod
+            import pynput
+            rf4_window.show_window()
+            time.sleep(4)
+            def flag_to_false(x,y,button,pressed):
+                if not button == pynput.mouse.Button.left:
+                    return
+                rf4_window.exit_wait_bite = True
+                print("退出等待捕鱼", rf4_window.exit_wait_bite)
+
+            listener = pynput.mouse.Listener(on_click=flag_to_false)
+            listener.start()
+
+            while True:
+                rf4_window.float_rod()
+
         case 'gather_float_img':
             rf4_window.show_window()
             time.sleep(4)
@@ -116,7 +133,7 @@ if __name__ == '__main__':
             
             def get_dir_name(tag):
                 return "./datasets/" + datetime.datetime.now().strftime('float_%Y%m%d-%H%M%S') + f'_{tag}'
-            
+
             w = Window()
             match_region = 567,562,569,718
             region = (568,559,729,720)
@@ -131,7 +148,7 @@ if __name__ == '__main__':
                 crop_flag = True
 
             def flag_to_false(x, y, button, pressed):
-                if not button == pynput.mouse.Button.left:return
+                if not button == pynput.mouse.Button.left: return
                 global crop_flag
                 crop_flag = False
             keyboard.add_hotkey(hotkey_screenshot, flag_to_true)

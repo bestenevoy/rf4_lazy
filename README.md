@@ -23,7 +23,8 @@ window_size = (1280, 768)
 8,37
 1289,806
 
-
+conda activate ml
+python main.py -m float_rod
 
 ## TODO:
 - [ ] 使用 toml 来管理配置文件

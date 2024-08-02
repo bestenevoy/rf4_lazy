@@ -6,3 +6,4 @@ datasets/
 test*
 media/win11/*
 screenshots/
+*.pth

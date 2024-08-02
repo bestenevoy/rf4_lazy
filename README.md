@@ -11,7 +11,7 @@ pip install pydirectinput  游戏还得是这个控制库才管用
 抓取屏幕内容：mss
 CMD管理员模式启用python脚本，不用安装这个即可用
 pip install rabird.winio
-
+pymem
 Size(width=2560, height=1440)
 
 缩放 125%

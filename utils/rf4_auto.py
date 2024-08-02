@@ -121,3 +121,4 @@ class MouseControl(object):
                 pyautogui.mouseDown(self.x, self.y, button=self.button)
             elif self.mode == 1:
                 pydirectinput.mouseDown(self.x, self.y, button=self.button)
+                

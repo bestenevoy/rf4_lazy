@@ -1,22 +1,23 @@
-from enum import Enum, unique
+from enum import Flag, unique, auto, Enum
 
 
 @unique
-class State(Enum):
-    Unknown = 0
+class State(Flag):
+    Unknown = auto()
 
     # Rod State
-    NoBait = 20
-    Unassembled = 21
-    Breakdown = 40
-    Ready = 48
+    NoBait = auto()       # 20
+    Unassembled = auto()  # 21
+    Breakdown = auto()    # 40
+    Ready = auto()        # 48
 
-    Bite = 666
-    HangingBottom = 41
+    WaitBite = auto()     # 600
+    Bite = auto()         # 666
+    HangingBottom = auto()# 41
 
     # Page State
-    Home = 1
-    Menu = 2
+    Home = auto()
+    Menu = auto()
 
 
 @unique

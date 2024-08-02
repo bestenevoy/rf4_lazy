@@ -9,9 +9,6 @@ from utils import load_config
 import tempfile
 from src.window import Window
 
-    # print(config['img']['float_region'])
-
-# exit()
 
 logger = get_logger()
 parser = argparse.ArgumentParser(description='这是一个命令行参数示例')
@@ -31,19 +28,6 @@ hotkey_screenshot = 'F4'
 config = load_config()
 
 rf4_window = Rf4Window(logger, args)
-
-
-def crop_fuzi_img(self:Rf4Window):
-    # self.show_window()
-    screenshot_img_path = rf"./screenshots/{datetime.datetime.now().strftime('rf4_%Y%m%d-%H%M%S_0.png')}"
-    print(screenshot_img_path)
-    fuzi_position = config['img']['float_region']
-    self.crop_img(*fuzi_position,save_path=screenshot_img_path)
-
-
-
-def callback(x):
-    print(x)
 
 
 if __name__ == '__main__':
@@ -97,15 +81,11 @@ if __name__ == '__main__':
                 rf4_window.shuidi()
 
         case 'test':
-            # keyboard.hook(callback=callback)
-            # while True:
-            #     time.sleep(0.2)
-
             rf4_window.show_window()
+            time.sleep(4)
+
             time.sleep(1)
-            # rf4_window.move_window(0,0)
-            # rf4_window.capture('./test_background_capture.png')
-            rf4_window._check_status_200()
+
 
         case 'crop':
             print(pyautogui.size())
@@ -133,7 +113,10 @@ if __name__ == '__main__':
             time.sleep(4)
             import os
             import shutil
-            get_dir_name = lambda tag: "./datasets/" + datetime.datetime.now().strftime('float_%Y%m%d-%H%M%S') + f'_{tag}'
+            
+            def get_dir_name(tag):
+                return "./datasets/" + datetime.datetime.now().strftime('float_%Y%m%d-%H%M%S') + f'_{tag}'
+            
             w = Window()
             match_region = 567,562,569,718
             region = (568,559,729,720)
@@ -157,6 +140,9 @@ if __name__ == '__main__':
             with tempfile.TemporaryDirectory(dir='./') as tempdir:
                 count = 0
                 while True:
+                    if not crop_flag and count == 0:
+                        time.sleep(1)
+                        continue
                     if crop_flag:
                         """检测到四个点都存在，那么截图存取
                         所有都存在当前文件夹
@@ -169,14 +155,14 @@ if __name__ == '__main__':
                         time.sleep(0.1)
                         count += 1
                         continue
-                    if count <= 5:
-                        if count < 5: 
-                            """删除文件"""
-                            filelist = os.listdir(tempdir) 
-                            for file in filelist:
-                                os.remove(os.path.join(tempdir, file)) 
+                    if count < 9:
+                        """删除文件"""
+                        filelist = os.listdir(tempdir) 
+                        for file in filelist:
+                            os.remove(os.path.join(tempdir, file)) 
                         count = 0
                         continue
+                    time.sleep(0.9)
                     is_hook, _ = rf4_window.detect_fish_on_hook()
                     print(is_hook)
                     if is_hook:

@@ -1,5 +1,5 @@
 import pyautogui
-from utils.rf4_auto import MouseControl, KeybordControl
+from utils.kmc import MouseControl, KeybordControl
 
 
 class Controller():

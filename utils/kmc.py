@@ -1,3 +1,4 @@
+"""Keybord and Mouse Controller"""
 import pyautogui
 import pydirectinput
 import random

@@ -5,7 +5,7 @@ from utils import get_abs_pos, random_delay_ms, MouseShake, get_logger, cost_tim
 from utils import debounce as rf4_debounce
 from utils.rf4_mem import Rf4Process
 import time
-from utils.rf4_auto import MouseControl, KeybordControl
+from utils.kmc import MouseControl, KeybordControl
 import platform
 from ctypes import windll
 from ctypes.wintypes import RECT, HWND

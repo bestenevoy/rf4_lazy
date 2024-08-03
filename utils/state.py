@@ -6,14 +6,14 @@ class State(Flag):
     Unknown = auto()
 
     # Rod State
-    NoBait = auto()       # 20
-    Unassembled = auto()  # 21
-    Breakdown = auto()    # 40
-    Ready = auto()        # 48
+    NoBait = auto()         # 20
+    Unassembled = auto()    # 21
+    Breakdown = auto()      # 40
+    Ready = auto()          # 48
 
-    WaitBite = auto()     # 600
-    Bite = auto()         # 666
-    HangingBottom = auto()# 41
+    WaitBite = auto()       # 600
+    Bite = auto()           # 666
+    HangingBottom = auto()  # 41
 
     # Page State
     Home = auto()

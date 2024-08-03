@@ -4,13 +4,16 @@ import pydirectinput
 import random
 import time
 
+
+# ================================ DELETE ================================ #
+# 需要将这部分代码独立出来
 try:
-    from utils._winkey import key_down, key_up, mouse_down, mouse_up, key_press
+    from utils._winkey import key_down, key_up, mouse_down, mouse_up, key_press  # NoQA
     _winio = True
-except:
+except Exception:
     _winio = False
 
-
+# 使用 scancodes 这部分逻辑应该放到 _winkey 中
 scancodes = {
     'b': 0x30,
     'x': 0x2d,
@@ -18,17 +21,24 @@ scancodes = {
     'shift': 0x2a,
     'F2': 0x3c,
     "F3": 0x3d,
-    '0':0x0b,
-    '1':0x02,
-    '2':0x03,
-    '3':0x04,
+    '0': 0x0b,
+    '1': 0x02,
+    '2': 0x03,
+    '3': 0x04,
 }
+
+# ================================ DELETE ================================ #
+
 
 class KeybordControl(object):
 
-    
-    def __init__(self, character=None, chars=None, delay=None, hold=False, mode=0):
-        
+    def __init__(self,
+                 character=None,
+                 chars=None,
+                 delay=None,
+                 hold=False,
+                 mode=0):
+
         self.is_press = False
         self.character = character
         self.chars = chars
@@ -37,7 +47,6 @@ class KeybordControl(object):
         self.mode = mode
         if self.mode == 0 and not _winio:
             self.mode = 1
-
 
     def down(self, delay=None):
         if delay:
@@ -91,7 +100,7 @@ class MouseControl(object):
         self.is_press = False
         self.button = button
         self.mode = mode
-        
+
     def down(self, x=None, y=None):
         x, y = pyautogui.position()
         if x is None and y is None:
@@ -122,4 +131,3 @@ class MouseControl(object):
                 pyautogui.mouseDown(self.x, self.y, button=self.button)
             elif self.mode == 1:
                 pydirectinput.mouseDown(self.x, self.y, button=self.button)
-                

@@ -13,20 +13,16 @@ import torch.optim as optim
 from sklearn.model_selection import train_test_split
 # from torch.optim.lr_scheduler import StepLR
 from torch.utils.data import DataLoader, Dataset
-# from tqdm.notebook import tqdm
 from tqdm import tqdm
 from vit_pytorch.vivit import ViT
 from torchvision import transforms
 from PIL import ImageGrab
-# import time
 from PIL import Image
 from utils import load_config
-# from src.window import Window
-# %matplotlib inline
-# from vit_pytorch.efficient import ViT
 
 config = load_config()
 print(f"Torch: {torch.__version__}")
+
 
 def seed_everything(seed):
     random.seed(seed)
@@ -37,17 +33,18 @@ def seed_everything(seed):
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
 
+
 # LOAD DATA
 def load_images_from_folder(folder, num_images=10):
     res = []
-    
+
     # Get list of files in folder
     files = os.listdir(folder)
     label = folder.split('_')[-1]
     print(folder, label)
     # Sort files to ensure they are in order
     files.sort(key=lambda x: int(x.split('.')[0]))
-    
+
     transform = transforms.ToTensor()
 
     # Select the last `num_images` files for positive samples
@@ -63,12 +60,12 @@ def load_images_from_folder(folder, num_images=10):
         positive_images.insert(0, positive_images[0])
 
     res.append((torch.stack(positive_images), int(label)))
-    
+
     negative_images = []
     # If folder label is 1, select the next `num_images` files for negative samples
     if folder.endswith('_1'):
         negative_files = files[-(num_images*2):-num_images]
-        if len(negative_files) < num_images: 
+        if len(negative_files) < num_images:
             return res
         for filename in negative_files:
             img_path = os.path.join(folder, filename)
@@ -78,6 +75,7 @@ def load_images_from_folder(folder, num_images=10):
 
         res.append((torch.stack(negative_images), 0))
     return res
+
 
 def generate_training_data(root_folder, num_images=10):
     training_data = []
@@ -106,6 +104,7 @@ def generate_training_data(root_folder, num_images=10):
 # print(images.shape)
 # print(labels.shape)
 
+
 def load_images_from_folder1(folder, num_images=10):
     images = []
     # Get list of files in folder
@@ -126,6 +125,7 @@ def load_images_from_folder1(folder, num_images=10):
         images.insert(0, images[0])
     return torch.stack(images)
 
+
 class FishDataset(Dataset):
     def __init__(self, file_list, images, labels):
         self.file_list = file_list
@@ -143,6 +143,7 @@ class FishDataset(Dataset):
         label = self.labels[idx]
 
         return video, label
+
 
 class FishDataset1(Dataset):
     def __init__(self, file_list):
@@ -168,18 +169,19 @@ class ScreenCaptureDataset(Dataset):
         self.image_size = image_size
         self.image_list = []
         self.transform = transforms.ToTensor()
-    
+
     def test(self):
         """显示截取的图像"""
-        x,y = self.window.parse_abs_pos((568,559))
-        img = ImageGrab.grab(bbox=(x,y, x+161, y+161))  # 自定义捕获区域
+        x, y = self.window.parse_abs_pos((568, 559))
+        img = ImageGrab.grab(bbox=(x, y, x+161, y+161))  # 自定义捕获区域
         # img.show()
         plt.imshow(img)
-        plt.show()    
+        plt.show()
+
     def capture_screen(self):
         """截取屏幕图像并返回"""
-        x,y = self.window.parse_abs_pos((568,559))
-        img = ImageGrab.grab(bbox=(x,y, x+161, y+161))  # 自定义捕获区域
+        x, y = self.window.parse_abs_pos((568, 559))
+        img = ImageGrab.grab(bbox=(x, y, x+161, y+161))  # 自定义捕获区域
         img = img.resize(self.image_size)  # 调整图像大小
         img = img.convert('RGB')  # 确保图像为 RGB 格式
         return img
@@ -222,16 +224,16 @@ class ScreenCaptureDataset(Dataset):
 
 
 model = ViT(
-    image_size = 161,          # image size
-    frames = config['float_ai']['frames'],               # number of frames
-    image_patch_size = 23,     # image patch size
-    frame_patch_size = 2,      # frame patch size
-    num_classes = 2,
-    dim = 1024,
-    spatial_depth = 6,         # depth of the spatial transformer
-    temporal_depth = 6,        # depth of the temporal transformer
-    heads = 8,
-    mlp_dim = 2048
+    image_size=161,          # image size
+    frames=config['float_ai']['frames'],               # number of frames
+    image_patch_size=23,     # image patch size
+    frame_patch_size=2,      # frame patch size
+    num_classes=2,
+    dim=1024,
+    spatial_depth=6,         # depth of the spatial transformer
+    temporal_depth=6,        # depth of the temporal transformer
+    heads=8,
+    mlp_dim=2048
 )
 
 
@@ -241,7 +243,7 @@ def trian(model, mode="train", test_id=1):
     batch_size = 2
     epochs = 30
     lr = 3e-5
-    gamma = 0.2
+    # gamma = 0.2
     seed = 1024
     device = 'cuda'
 
@@ -264,10 +266,12 @@ def trian(model, mode="train", test_id=1):
     #                                         stratify=labels,
     #                                         random_state=seed)
 
-    train_list, valid_list = train_test_split(train_list, 
-                                            test_size=0.2,
-                                            stratify=labels,
-                                            random_state=seed)
+    train_list, valid_list = train_test_split(
+        train_list,
+        test_size=0.2,
+        stratify=labels,
+        random_state=seed
+    )
 
     print(f"Train Data: {len(train_list)}")
     print(f"Validation Data: {len(valid_list)}")
@@ -279,8 +283,8 @@ def trian(model, mode="train", test_id=1):
     valid_data = FishDataset1(valid_list)
     test_data = FishDataset1(test_list)
 
-    train_loader = DataLoader(dataset = train_data, batch_size=batch_size, shuffle=True )
-    valid_loader = DataLoader(dataset = valid_data, batch_size=batch_size, shuffle=True)
+    train_loader = DataLoader(dataset=train_data, batch_size=batch_size, shuffle=True)
+    valid_loader = DataLoader(dataset=valid_data, batch_size=batch_size, shuffle=True)
 
     model = model.to(device)
     # loss function
@@ -291,7 +295,7 @@ def trian(model, mode="train", test_id=1):
     # scheduler = StepLR(optimizer, step_size=1, gamma=gamma)
 
     best_val_loss = float('inf')  # 初始设为无穷大
-    best_val_acc = 0.8571  # 初始设为无穷大
+    # best_val_acc = 0.8571  # 初始设为无穷大
     model_path_name = f'best_float_model_aug_samples_200_{config["float_ai"]["frames"]}fps_01_low_loss'  # 保存模型的路径
     if mode == 'train':
         for epoch in range(epochs):
@@ -342,10 +346,8 @@ def trian(model, mode="train", test_id=1):
     
     model_name = input('输入模型名称:>') if not mode else mode
     model.load_state_dict(torch.load(f'./models/{model_name}.pth'))
-    structure = model.eval()  # 将模型设为评估模式
+    model.eval()  # 将模型设为评估模式
 
-
-    print(test_list)
     data, label = test_data[test_id]
     # data, label = train_data[4]
     data = data.unsqueeze(0)
@@ -353,7 +355,7 @@ def trian(model, mode="train", test_id=1):
     pred = model(data).to('cpu')
     print('pred', torch.argmax(pred).item())
     print('label', label)
-    
+
 
 class FloatRodDetect(object):
     def __init__(self, model_path='./models/best_float_model_10fps_01_height_acc.pth', rf4_window=None):
@@ -362,7 +364,7 @@ class FloatRodDetect(object):
         self.model = model.to('cuda')
         self.rf4_window = rf4_window
         self.float_data = ScreenCaptureDataset(rf4_window)
-            # Training settings
+        # Training settings
 
     def is_hook(self, img):
         device = 'cuda'

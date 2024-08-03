@@ -83,6 +83,7 @@ def SPkey_up(scancode):
     wait_for_buffer_empty()
     winio.set_port_byte(KBC_KEY_DATA, scancode | 0x80)
 
+
 def mouse_down():
     winio = __get_winio()
 

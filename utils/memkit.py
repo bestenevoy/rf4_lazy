@@ -7,7 +7,7 @@ def _get_process(process_name):
 
 
 def _get_module_base_addr(process, module_name):
-    return pymem.process.module_from_name(process.process_handle, module_name).lpBaseOfDll
+    return pymem.process.module_from_name(process.process_handle, module_name).lpBaseOfDll # NoQA
 
 
 def _read_pointer(process_handle, address):
@@ -39,18 +39,13 @@ def _read_value_by_multi_pointer(process, base_address, offsets):
 
 
 class Process(object):
-    
+
     def __init__(self, process_name) -> None:
         self.proc = _get_process(process_name)
         self.modules = {}
-        
+
     def module_addr(self, module_name):
         return _get_module_base_addr(self.proc, module_name)
 
     def read_value_by_multi_pointer(self, base_address, offsets):
         return _read_value_by_multi_pointer(self.proc, base_address, offsets)
-
-
-class Rf4Process(Process):
-    pass
-

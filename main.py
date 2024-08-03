@@ -1,21 +1,23 @@
 import argparse
-from utils import get_logger, hex_to_rgb
 import pyautogui
 import datetime
 import time
-from rf4 import Rf4Window
 import keyboard
-from utils import load_config
 import tempfile
+
+from src.rf4 import Rf4Window
 from src.window import Window
+
+from utils import load_config
+from utils import get_logger
 
 
 logger = get_logger()
 parser = argparse.ArgumentParser(description='这是一个命令行参数示例')
 
-parser.add_argument('-m','--mode', type=str, help='选择运行模式', default='main', choices=['main', 'fangche', 'shuidi', 'test', 'crop', 'train', 'gather_float_img', 'float_rod'])
-parser.add_argument('-c','--client', type=str, help='选择客户端', default='client', choices=['client', 'steam'])
-parser.add_argument('-sys','--system',  type=str, help='系统', default='win11', choices=['win11', 'win10'])
+parser.add_argument('-m', '--mode', type=str, help='选择运行模式', default='main', choices=['main', 'fangche', 'shuidi', 'test', 'crop', 'train', 'gather_float_img', 'float_rod'])
+parser.add_argument('-c', '--client', type=str, help='选择客户端', default='client', choices=['client', 'steam'])
+parser.add_argument('-sys', '--system',  type=str, help='系统', default='win11', choices=['win11', 'win10'])
 parser.add_argument('--save_name', type=str, help='截图名称', default='test')
 # win11 1920, 1200
 args = parser.parse_args()
@@ -32,9 +34,9 @@ rf4_window = Rf4Window(logger, args)
 
 if __name__ == '__main__':
     print("MODE: ", args.mode)
-    
+
     def change_pause(state):
-        print('状态：','暂停' if rf4_window.is_pause else '运行', '=>', state)
+        print('状态：', '暂停' if rf4_window.is_pause else '运行', '=>', state)
         if state:
             rf4_window.all_stop()
             rf4_window.is_pause = True
@@ -48,7 +50,8 @@ if __name__ == '__main__':
 
     def change_yugan(x):
         # print(dir(x))
-        if x.name not in ['0', '1', '2', '3', '4', '5']: return
+        if x.name not in ['0', '1', '2', '3', '4', '5']:
+            return
         if x.event_type == 'down':
             print("当前鱼竿：", x.name)
             rf4_window.change_yugan(int(x.name))
@@ -86,14 +89,13 @@ if __name__ == '__main__':
 
             time.sleep(1)
 
-
         case 'crop':
             print(pyautogui.size())
             rf4_window.show_window()
             time.sleep(1)
             # pyautogui.moveTo(0,0)
             rf4_window.save_screenshot(f'./media/rf4-{args.save_name}.png')
-            region = 567,562,569,718
+            region = 567, 562, 569, 718
             rf4_window.crop_img(*region, './test2.png')
             # rf4_window.crop_status_200()
             # rf4_window.crop_fish_img()
@@ -113,7 +115,8 @@ if __name__ == '__main__':
             import pynput
             rf4_window.show_window()
             time.sleep(4)
-            def flag_to_false(x,y,button,pressed):
+
+            def flag_to_false(x, y, button, pressed):
                 if not button == pynput.mouse.Button.left:
                     return
                 rf4_window.exit_wait_bite = True
@@ -130,25 +133,27 @@ if __name__ == '__main__':
             time.sleep(4)
             import os
             import shutil
-            
+
             def get_dir_name(tag):
                 return "./datasets/" + datetime.datetime.now().strftime('float_%Y%m%d-%H%M%S') + f'_{tag}'
 
             w = Window()
-            match_region = 567,562,569,718
-            region = (568,559,729,720)
+            match_region = 567, 562, 569, 718
+            region = (568, 559, 729, 720)
             """
             以快捷键F4开始，以点击鼠标左键结束
-            
+
             """
             import pynput
             crop_flag = False
+
             def flag_to_true():
                 global crop_flag
                 crop_flag = True
 
             def flag_to_false(x, y, button, pressed):
-                if not button == pynput.mouse.Button.left: return
+                if not button == pynput.mouse.Button.left:
+                    return
                 global crop_flag
                 crop_flag = False
             keyboard.add_hotkey(hotkey_screenshot, flag_to_true)
@@ -174,9 +179,9 @@ if __name__ == '__main__':
                         continue
                     if count < 9:
                         """删除文件"""
-                        filelist = os.listdir(tempdir) 
+                        filelist = os.listdir(tempdir)
                         for file in filelist:
-                            os.remove(os.path.join(tempdir, file)) 
+                            os.remove(os.path.join(tempdir, file))
                         count = 0
                         continue
                     time.sleep(0.9)
@@ -190,7 +195,7 @@ if __name__ == '__main__':
                         path = get_dir_name(0)
 
                     os.mkdir(path)
-                    filelist = os.listdir(tempdir)      #列出该目录下的所有文件,listdir返回的文件列表是不包含路径的。
+                    filelist = os.listdir(tempdir)      # 列出该目录下的所有文件,listdir返回的文件列表是不包含路径的。
                     # print(filelist)
                     for file in filelist:
                         src = os.path.join(tempdir, file)

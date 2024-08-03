@@ -1,4 +1,3 @@
-import argparse
 import time
 import cv2
 import keyboard
@@ -8,6 +7,7 @@ import win32com.client
 import win32con
 import win32gui
 from rf4 import Window
+
 
 class ScreenCapture:
     """
@@ -23,7 +23,7 @@ class ScreenCapture:
             结束窗口的退出键值，为键盘各键对应的ASCII码值，默认是ESC键
     """
 
-    def __init__(self, region, screen_frame=(1920, 1080), window_name='watch', exit_key=0x1B):
+    def __init__(self, region, screen_frame=(1920, 1080), window_name='watch', exit_key=0x1B):   # NoQA
         """
         args:
             region = (left, top, right, bottom)
@@ -37,12 +37,12 @@ class ScreenCapture:
 
         self.screen_width = screen_frame[0]  # 屏幕的宽
         self.screen_height = screen_frame[1]  # 屏幕的高
-        self.mouse_x, self.mouse_y = self.screen_width // 2, self.screen_height // 2  # 屏幕中心点坐标
-        self.RESZIE_WIN_WIDTH, self.RESIZE_WIN_HEIGHT = self.screen_width // 4, self.screen_height // 4  # 显示窗口大小
+        self.mouse_x, self.mouse_y = self.screen_width // 2, self.screen_height // 2  # 屏幕中心点坐标 # NoQA
+        self.RESZIE_WIN_WIDTH, self.RESIZE_WIN_HEIGHT = self.screen_width // 4, self.screen_height // 4  # 显示窗口大小  # NoQA
         # 截图区域
-        # self.GAME_WIDTH, self.GAME_HEIGHT = int(self.screen_width * region[0]), int(
+        # self.GAME_WIDTH, self.GAME_HEIGHT = int(self.screen_width * region[0]), int(   # NoQA
         #     self.screen_height * region[1])  # 宽高
-        # self.GAME_LEFT, self.GAME_TOP = int(0 + self.screen_width // 2 * (1. - region[0])), int(
+        # self.GAME_LEFT, self.GAME_TOP = int(0 + self.screen_width // 2 * (1. - region[0])), int(  # NoQA
         #     0 + 1080 // 2 * (1. - region[1]))  # 原点
 
         self.window_name = window_name
@@ -56,7 +56,8 @@ class ScreenCapture:
             region = self.region()
         else:
             region = self.region
-            if self.mointor: return self.mointor
+            if self.mointor:
+                return self.mointor
 
         self.GAME_LEFT = region[0]
         self.GAME_TOP = region[1]
@@ -71,10 +72,9 @@ class ScreenCapture:
         }
         return self.mointor
 
-
     def grab_screen_mss(self, monitor):
         # cap.grab截取图片，np.array将图片转为数组，cvtColor将BRGA转为BRG,去掉了透明通道
-        return cv2.cvtColor(np.array(self.cap.grab(monitor)), cv2.COLOR_BGRA2BGR)
+        return cv2.cvtColor(np.array(self.cap.grab(monitor)), cv2.COLOR_BGRA2BGR)  # NoQA
 
     def update_img(self, img):
         self.img = img
@@ -99,19 +99,20 @@ class ScreenCapture:
                 mointor = self.real_time_region()
                 img = self.grab_screen_mss(mointor)
 
-            cv2.namedWindow(self.window_name, cv2.WINDOW_NORMAL)  # cv2.WINDOW_NORMAL 根据窗口大小设置图片大小
-            cv2.resizeWindow(self.window_name, self.RESZIE_WIN_WIDTH, self.RESIZE_WIN_HEIGHT)
+            cv2.namedWindow(self.window_name, cv2.WINDOW_NORMAL)  # cv2.WINDOW_NORMAL 根据窗口大小设置图片大小  # NoQA
+            cv2.resizeWindow(self.window_name, self.RESZIE_WIN_WIDTH, self.RESIZE_WIN_HEIGHT)  # NoQA
             cv2.imshow(self.window_name, img)
 
             if self.SetForegroundWindow_f == 1:
                 shell = win32com.client.Dispatch("WScript.Shell")
                 shell.SendKeys('%')
-                win32gui.SetForegroundWindow(win32gui.FindWindow(None, self.window_name))
-                win32gui.ShowWindow(win32gui.FindWindow(None, self.window_name), win32con.SW_SHOW)
+                win32gui.SetForegroundWindow(win32gui.FindWindow(None, self.window_name))  # NoQA
+                win32gui.ShowWindow(win32gui.FindWindow(None, self.window_name), win32con.SW_SHOW)  # NoQA
 
             if cv2.waitKey(1) & 0XFF == self.Exit_key:  # 默认：ESC
                 cv2.destroyAllWindows()
                 exit("结束")
+
 
 if __name__ == "__main__":
     # from utils import hex_to_rgb
@@ -120,7 +121,7 @@ if __name__ == "__main__":
     rf4_window = Window()
     # parser = argparse.ArgumentParser()
     # parser.add_argument('--region', type=tuple, default=(0.7, 0.7),
-    #                             help='截图范围；分别为x，y，(1.0, 1.0)表示全屏检测，越低检测范围越小(始终保持屏幕中心为中心)')
+    #                             help='截图范围；分别为x，y，(1.0, 1.0)表示全屏检测，越低检测范围越小(始终保持屏幕中心为中心)')  # NoQA
     # parser_args = parser.parse_args()
     sc = ScreenCapture(region=rf4_window.region, screen_frame=(1920, 1200))
     sc.run()

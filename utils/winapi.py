@@ -16,6 +16,7 @@ ReleaseDC = windll.user32.ReleaseDC
 # 排除缩放干扰
 windll.user32.SetProcessDPIAware()
 
+
 def capture(handle: HWND):
     """窗口客户区截图
 
@@ -45,6 +46,7 @@ def capture(handle: HWND):
     ReleaseDC(handle, dc)
     # 返回截图数据为numpy.ndarray
     return np.frombuffer(buffer, dtype=np.uint8).reshape(height, width, 4)
+
 
 if __name__ == "__main__":
     import cv2

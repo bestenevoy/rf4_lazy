@@ -1,7 +1,7 @@
 import win32gui
 import win32con
 import pyautogui
-from utils import get_abs_pos, MouseShake, get_logger
+from utils import get_abs_pos, get_logger
 
 from ctypes import windll
 
@@ -24,7 +24,6 @@ class Window(object):
     def __init__(self, logger=None):
         self.logger = logger if logger else get_logger(self.WINDOW_NAME)
 
-
         self.hwnd = self._get_hwnd()
         self.left = 0
         self.top = 0
@@ -37,16 +36,16 @@ class Window(object):
 
     def get_window(self):
         try:
-            #获取后台窗口的句柄，注意后台窗口不能最小化
+            # 获取后台窗口的句柄，注意后台窗口不能最小化
             if self.hwnd is None: self._get_hwnd()  # NoQA
             # hwnd = win32gui.FindWindow("UnityWndClass",'Russian Fishing 4') #窗口的类名可以用Visual Studio的SPY++工具获取 <UnityWndClass>
-            #获取句柄窗口的大小信息
+            # 获取句柄窗口的大小信息
             self.left, self.top, self.right, self.bottom = win32gui.GetWindowRect(self.hwnd)
             return self.left, self.top, self.right, self.bottom
         except Exception as e:
             self.logger.info(f"请先打开游戏:{e}")
             if "无效的窗口句柄" in str(e):
-                pyautogui.alert(text="请先打开游戏",title="消息提示")
+                pyautogui.alert(text="请先打开游戏", title="消息提示")
                 self.logger.info("程序结束2")
                 exit(0)
 
@@ -55,15 +54,15 @@ class Window(object):
 
     def _get_hwnd(self):
         # UnityWndClass 也可以为 None
-        self.hwnd = win32gui.FindWindow(self.CLASS_NAME, self.WINDOW_NAME) #窗口的类名可以用Visual Studio的SPY++工具获取
-        
+        self.hwnd = win32gui.FindWindow(self.CLASS_NAME, self.WINDOW_NAME)  # 窗口的类名可以用Visual Studio的SPY++工具获取
+
     def parse_abs_pos(self, rel_pos):
         """从窗口相对坐标解析到屏幕绝对位置"""
         return get_abs_pos(rel_pos, (self.left, self.top))
-    
+
     def _screenshot(self):
         return self._crop_region_by_abs(self.left, self.top, self.right-self.left, self.bottom-self.top)
-    
+
     def save_screenshot(self, path):
         self._screenshot().save(path)
 
@@ -82,7 +81,10 @@ class Window(object):
             x1, y1: 相对rf4窗口的起始位置
             x2, y2: 相对rf4窗口的结束位置
         """
-        return self._crop_region_by_abs(*self.parse_abs_pos((x1, y1)), x2-x1, y2-y1).save(save_path)
+        img = self._crop_region_by_abs(*self.parse_abs_pos((x1, y1)), x2-x1, y2-y1)
+        if save_path:
+            img.save(save_path)
+        return img
 
     def locate_img(self, img, region=None, grayscale=True, confidence=0.9):
         """后面可以重写
@@ -96,13 +98,12 @@ class Window(object):
             (x1, y1, x2, y2) = region
             width = x2-x1
             height = y2-y1
-            x, y=self.parse_abs_pos((x1, y1))
+            x, y = self.parse_abs_pos((x1, y1))
             return (x, y, width, height)
         try:
             return pyautogui.locateOnScreen(img, confidence=confidence, region=_parse_region(region), grayscale=grayscale)
         except pyautogui.ImageNotFoundException:
             return None
-
 
     def match_color(self, rel_pos, color):
         """
@@ -114,7 +115,6 @@ class Window(object):
         abs_p = self.parse_abs_pos(rel_pos)
         return pyautogui.pixelMatchesColor(*abs_p, color, tolerance=0)
 
-
     def move_window(self, x: int, y: int):
         """移动窗口到坐标(x, y)
 
@@ -124,8 +124,3 @@ class Window(object):
         """
         hwnd = self.hwnd
         SetWindowPos(hwnd, 0, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER)
-
-
-class Rf4Window(Window):
-    pass
-

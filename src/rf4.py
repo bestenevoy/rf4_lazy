@@ -5,7 +5,6 @@ from utils.memkit import Process as Rf4Process
 import time
 import platform
 from ctypes import windll
-from utils.state import State
 from src.ai import FloatRodDetect
 from src.window import Window as BaseWindow
 from src.controller import Controller
@@ -14,6 +13,7 @@ import os
 import shutil
 import datetime
 
+from .state import State
 
 config = load_config()
 SetWindowPos = windll.user32.SetWindowPos

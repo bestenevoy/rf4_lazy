@@ -9,10 +9,12 @@ from utils.rf4_auto import MouseControl, KeybordControl
 import platform
 from ctypes import windll
 from ctypes.wintypes import RECT, HWND
-import time
 from utils.state import State, Rods
 from src.ai import FloatRodDetect
 from utils import load_config
+import os
+import shutil
+import datetime
 config = load_config()
 SetWindowPos = windll.user32.SetWindowPos
 GetClientRect = windll.user32.GetClientRect
@@ -791,6 +793,11 @@ class Rf4Window(Window, Rf4Window10Patch):
         self.logger.info(f"状态转移=>{self.state}")
         return True
 
+    def clear_temp(self, temp):
+        filelist = os.listdir(temp) 
+        for file in filelist:
+            os.remove(os.path.join(temp, file))
+
     def float_rod(self, temp='./temp'):
         """检查鱼竿状态, 水底杆"""
 
@@ -807,7 +814,6 @@ class Rf4Window(Window, Rf4Window10Patch):
             case State.Unassembled:
                 # 杆子未组装，或者鱼饵未装备
                 self.all_stop(tag=f'status=>{State.Unassembled.name}')
-                # self.try_ruhu()
                 if self.to_state(State.Unassembled):
                     self.logger.info("鱼竿未就绪")
                     self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
@@ -816,7 +822,6 @@ class Rf4Window(Window, Rf4Window10Patch):
             case State.NoBait:
                 # 杆子未组装，或者鱼饵未装备
                 self.all_stop(tag=f'status=>{State.Unassembled.name}')
-                # self.try_ruhu()
                 if self.to_state(State.NoBait):
                     self.logger.info("鱼饵未就绪")
                     self.logger.info("鱼饵未就绪，退出脚本模式")
@@ -840,19 +845,15 @@ class Rf4Window(Window, Rf4Window10Patch):
                 """检测在等待中时
                 """
                 self.stop_all()
-                # self.try_ruhu(callback=self.place_float_rod)
                 if self.change_status(State.Home):
                     self.logger.info("无鱼竿状态")
                 return True
 
             case State.WaitBite:
-                # if self.exit_wait_bite:
-                #     self.to_state(State.Home)
-                #     return
                 print('State.WaitBite')
-                import os
-                import shutil
+
                 count = 0
+                self.clear_temp(temp)
                 region = (568,559,729,720)
                 ai_is_hook = False
                 print("imgs", len(self.float_detect.float_data.image_list))
@@ -862,15 +863,13 @@ class Rf4Window(Window, Rf4Window10Patch):
                     self.time_point = time.time()
                     ai_is_hook = self.float_detect.is_hook(img)
                     time.sleep(0.09)
-                    if ai_is_hook: print('ai_is_hook', ai_is_hook)
+                    if ai_is_hook: self.logger.info(f'ai_is_hook=>{ai_is_hook}')   # NoQA
                     count += 1
                 self.exit_wait_bite = False
                 self.float_detect.reset_state()
                 if count < 4:
                     """删除文件"""
-                    filelist = os.listdir(temp) 
-                    for file in filelist:
-                        os.remove(os.path.join(temp, file))
+                    self.clear_temp(temp)
                     count = 0
                 if ai_is_hook:
                     print('pull_line', ai_is_hook)
@@ -930,6 +929,7 @@ class Rf4Window(Window, Rf4Window10Patch):
                         self.to_state(_state)
                         self.stop_all()
                     else:
+                        """不在Home页面，那么进入到上鱼页面，等待入户或者释放"""
                         while self.state != State.Home:
                             self.try_ruhu()
                             time.sleep(1)
@@ -974,7 +974,7 @@ class Rf4Window(Window, Rf4Window10Patch):
         self.STATUS = -999
 
 
-import datetime
+
 
 
 def get_dir_name(tag):

@@ -37,6 +37,7 @@ class KeybordControl(object):
                  chars=None,
                  delay=None,
                  hold=False,
+                 logger=None,
                  mode=0):
 
         self.is_press = False
@@ -45,14 +46,19 @@ class KeybordControl(object):
         self.delay = delay
         self.hold = hold
         self.mode = mode
+        self.logger = logger
         if self.mode == 0 and not _winio:
             self.mode = 1
+
+    def log(self, msg):
+        if self.logger:
+            self.logger.debug(msg)
 
     def down(self, delay=None):
         if delay:
             time.sleep(delay/1000)
         if not self.is_press:
-            print("press", self.character)
+            self.log(f"press {self.character}")
             if self.chars is not None:
                 self.character = random.choices(self.chars)[0]
             if self.mode == 1:
@@ -65,7 +71,7 @@ class KeybordControl(object):
 
     def up(self):
         if self.is_press:
-            print('release', self.character)
+            self.log(f'release {self.character}')
             if self.mode == 1:
                 pydirectinput.keyUp(self.character)
             elif self.mode == 0:
@@ -86,7 +92,7 @@ class KeybordControl(object):
 
 
 class MouseControl(object):
-    def __init__(self, x=None, y=None, button=None, mode=2):
+    def __init__(self, x=None, y=None, button=None, mode=2, logger=None):
         """
         mode:
             0: _winkey
@@ -100,6 +106,11 @@ class MouseControl(object):
         self.is_press = False
         self.button = button
         self.mode = mode
+        self.logger = logger
+
+    def log(self, msg):
+        if self.logger:
+            self.logger.debug(msg)
 
     def down(self, x=None, y=None):
         x, y = pyautogui.position()
@@ -107,7 +118,7 @@ class MouseControl(object):
             self.x = x
             self.y = y
         if not self.is_press:
-            print("press", self.button)
+            self.log(f"press {self.button}")
             if self.mode == 1:
                 pydirectinput.mouseDown(self.x, self.y, button=self.button)
             elif self.mode == 2:
@@ -116,7 +127,7 @@ class MouseControl(object):
 
     def up(self):
         if self.is_press:
-            print('release', self.button)
+            self.log(f"release {self.button}")
             if self.mode == 1:
                 pydirectinput.mouseUp(self.x, self.y, button=self.button)
             elif self.mode == 2:

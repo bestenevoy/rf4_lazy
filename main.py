@@ -4,6 +4,7 @@ import datetime
 import time
 import keyboard
 import tempfile
+import pynput
 
 from src.rf4 import Rf4Window
 from src.window import Window
@@ -32,15 +33,7 @@ rf4_window = Rf4Window(logger, args)
 
 
 if __name__ == '__main__':
-    print("MODE: ", args.mode)
-
-    def change_pause(state):
-        print('状态：', '暂停' if rf4_window.is_pause else '运行', '=>', state)
-        if state:
-            rf4_window.stop_all()
-            rf4_window.is_pause = True
-        if not state:
-            rf4_window.is_pause = False
+    logger.info(f"MODE: {args.mode}")
 
     def crop_screenshot_to_save():
         screenshot_img_path = rf"./screenshots/{datetime.datetime.now().strftime('ss_rf4_%Y%m%d-%H%M%S.png')}"
@@ -55,12 +48,18 @@ if __name__ == '__main__':
             print("当前鱼竿：", x.name)
             rf4_window.change_yugan(int(x.name))
 
-    keyboard.add_hotkey(hotkey_stop, change_pause, args=(True,))
-    keyboard.add_hotkey(hotkey_start, change_pause, args=(False,))
+    def _exit():
+        rf4_window.stop()
+        exit(0)
+
+    keyboard.add_hotkey(hotkey_stop, rf4_window.stop)
+    keyboard.add_hotkey(hotkey_start, rf4_window.restart)
+    # keyboard.add_hotkey('F12', _exit)
+    keyboard.add_hotkey(hotkey_screenshot, crop_screenshot_to_save)
+
     match args.mode:
         case 'main':
             keyboard.hook(change_yugan)
-            keyboard.add_hotkey(hotkey_screenshot, crop_screenshot_to_save)
 
             time.sleep(4)
             rf4_window.show_window()
@@ -109,7 +108,6 @@ if __name__ == '__main__':
 
         case 'float_rod':
             # python main.py -m float_rod
-            import pynput
             rf4_window.show_window()
             time.sleep(4)
 

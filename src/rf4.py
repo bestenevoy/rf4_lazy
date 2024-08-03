@@ -36,8 +36,8 @@ class Window(BaseWindow, Controller):
     CLASS_NAME = "UnityWndClass"
 
     def __init__(self, logger=None):
-        BaseWindow.__init__(self, logger)
-        Controller.__init__(self)
+        BaseWindow.__init__(self, logger=logger)
+        Controller.__init__(self, logger=logger)
 
         self.mouse_shake = MouseShake()
 
@@ -196,6 +196,12 @@ class Rf4Window(Window, Rf4Window10Patch):
         self.state = State.Unknown
         self.exit_wait_bite = False
 
+        # spin rod
+        self._spin_times = None
+        self._wait_times = None
+        self._spin_times_len = 1
+        self._now_index = 0
+
         def __spin_line_shift(tag='fangche'):
             """pull line 加速"""
             if not self.keyboard_shift.is_press:
@@ -203,6 +209,17 @@ class Rf4Window(Window, Rf4Window10Patch):
             self.keyboard_shift.down()
 
         self._spin_line_shift, self._spin_line_shift_cancel = rf4_debounce(__spin_line_shift)
+
+    def stop(self):
+        log = '状态：' + ('暂停' if self.is_pause else '运行') + '=>' + '暂停'
+        self.logger.info(log)
+        self.stop_all()
+        self.is_pause = True
+
+    def restart(self):
+        log = '状态：' + ('暂停' if self.is_pause else '运行') + '=>' + '运行'
+        self.logger.info(log)
+        self.is_pause = False
 
     def pull_line_shift(self, tag=''):
         return self._spin_line_shift(tag)
@@ -439,6 +456,20 @@ class Rf4Window(Window, Rf4Window10Patch):
     def place_bottom_rod(self):
         pass
 
+    def get_spin_and_wait_time(self):
+        if not self._spin_times:
+            if config['spin_rod'].get('wait_times', None):
+                self._spin_times = config['spin_rod']['spin_times']
+                self._wait_times = config['spin_rod']['wait_times']
+                self._spin_times_len = len(self._wait_times)
+                self._now_index = 0
+            else:
+                return None, None
+        res = self._spin_times[self._now_index], self._wait_times[self._now_index]
+        self._now_index += 1
+        self._now_index %= self._spin_times_len
+        return res
+
     def spin_rod(self):
         if self.is_pause:
             self.stop_all(tag='', log=False)
@@ -469,6 +500,24 @@ class Rf4Window(Window, Rf4Window10Patch):
 
             case State.WaitBite | State.Home | State.Unknown:
                 self.pull_line()
+                spin_time, wait_time = self.get_spin_and_wait_time()
+                if wait_time:
+                    _start_time = time.time()
+                    self.pull_line()
+                    while time.time() - _start_time < spin_time:
+                        time.sleep(0.05)
+                        is_hook = self.is_fish_on_hook()
+                        if is_hook:
+                            break
+
+                    _start_time = time.time()
+                    self.stop_pull_line()
+                    while time.time() - _start_time < wait_time:
+                        time.sleep(0.05)
+                        is_hook = self.is_fish_on_hook()
+                        if is_hook:
+                            break
+
                 is_hook = self.is_fish_on_hook()
 
                 if is_hook:
@@ -530,91 +579,6 @@ class Rf4Window(Window, Rf4Window10Patch):
             case _:
                 self.logger.info(state)
         # random_sleep(200, 20)
-
-    def fangche(self):
-        """纺车杆状态
-        """
-        if self.is_pause:
-            self.stop_all(tag='', log=False)
-            return
-        # v = self._get_rf4_status_steam()
-        v = self._get_rf4_status_client() if self.args.client == 'client' else self._get_rf4_status_steam()
-        # self.keyboard_x.while_check()
-        # self.keyboard_shift.while_check()
-        self.left_mouse_ctrl.while_check()
-        if self.left_mouse_ctrl.is_press:
-            print("当前识别的状态", v)
-        # self.right_mouse_ctrl.while_check()
-        # self.keyboard_b.down()
-        if v == -999:
-            return
-
-        if v == 20:
-            # 杆子未组装，或者鱼饵未装备
-            self.stop_all(tag='status=>20 (400)')
-            self.try_ruhu(callback=self.place_spin_rod)
-            if self.change_status(400):
-                self.logger.info("鱼竿未就绪")
-                self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-                exit(0)
-            return True
-
-        if v == 40:
-            # 杆子未组装，鱼饵未装备
-            if self.change_status(401):
-                self.stop_all(tag=40)
-                self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-                exit(0)
-            return True
-
-        if v == 48:
-            self.stop_all(tag='status=>48 (200)')
-            self.try_ruhu()
-            if self.change_status(200):
-                self.logger.info("杆子已就绪")
-                self.place_spin_rod()
-                # self._纺车收线()
-            return
-        # print(self.STATUS)
-        if self.STATUS == 666:
-            self.eval_force()
-            self.pull_line_right()
-            self.check_pull_line_is_need_shift()
-            print(" "*40, end='\r')
-            print("当前力度：", self.power_percent, end='\r')
-        else:
-            self.stop_pull_line_right()
-
-        if self.STATUS == 0:
-            """持续检测是否上鱼"""
-            on_status = self.is_fish_on_hook()
-            if on_status:
-                self.eval_force()
-                self.pull_line_right()
-                self.check_pull_line_is_need_shift()
-                is_change = self.to_state(State.Bite)
-                # print("当前力度：", self.power_percent)
-                print(" "*40, end='\r')
-                print("当前力度：", self.power_percent, end='\r')
-                if is_change: self.logger.info("手竿已上鱼") # NoQA
-                return True
-            self.stop_pull_line_right()
-            self.stop_pull_line_shift(tag=2)
-
-        if v == 0:
-            """ 放最后一个
-            什么都没检测到
-            """
-            self.stop_pull_line_right()
-            self.stop_pull_line_shift(tag=3)
-            self.try_ruhu(callback=self.place_spin_rod)
-            time.sleep(1)
-            if self.change_status(0):
-                self.logger.info("继续收线中，等待鱼儿上钩")
-            self.pull_line()
-            return True
-
-        return False
 
     def shuidi(self, next_yugan=0):
         """检查鱼竿状态, 水底杆"""
@@ -896,7 +860,7 @@ class Rf4Window(Window, Rf4Window10Patch):
             if self.yugan_number == 0:
                 continue
             elif self.yugan_number == 1:
-                self.fangche()
+                self.spin_rod()
             elif self.yugan_number == 2:
                 self.shuidi(next_yugan=1)
             elif self.yugan_number == 3:

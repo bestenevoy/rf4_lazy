@@ -21,10 +21,10 @@ def get_logger(level='INFO', name='rf4'):
         _level = logging.INFO
     logging.basicConfig(level=_level, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(name)
-    logger.setLevel(level=logging.INFO)
+    logger.setLevel(level=_level)
     log_filename = datetime.now().strftime("rf4-%Y-%m-%d.log")
     handler = logging.FileHandler(log_filename, encoding='utf-8')
-    handler.setLevel(logging.INFO)
+    handler.setLevel(_level)
     formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     handler.setFormatter(formatter)
     logger.addHandler(handler)
@@ -48,6 +48,13 @@ def get_abs_pos(rel_pos, start_pos):
 
 def random_delay_ms(start=100, end=1500):
     return random.randrange(start, end)
+
+
+def random_sleep(mu, fluctuate=50):
+    """ms 毫秒
+    """
+    second = random.uniform(mu-50, mu+50)
+    time.sleep(second / 1000)
 
 
 def debounce(fn: Callable, delay=1) -> Callable:

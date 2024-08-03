@@ -11,11 +11,12 @@ from src.window import Window
 from utils import load_config
 from utils import get_logger
 
+config = load_config()
 
-logger = get_logger()
+logger = get_logger(level=config['game']['logger_level'])
 parser = argparse.ArgumentParser(description='这是一个命令行参数示例')
 
-parser.add_argument('-m', '--mode', type=str, help='选择运行模式', default='main', choices=['main', 'fangche', 'shuidi', 'test', 'crop', 'train', 'gather_float_img', 'float_rod'])
+parser.add_argument('-m', '--mode', type=str, help='选择运行模式', default='main')
 parser.add_argument('-c', '--client', type=str, help='选择客户端', default='client', choices=['client', 'steam'])
 parser.add_argument('-sys', '--system',  type=str, help='系统', default='win11', choices=['win11', 'win10'])
 parser.add_argument('--save_name', type=str, help='截图名称', default='test')
@@ -27,8 +28,6 @@ hotkey_stop = 'F2'
 hotkey_start = 'F3'
 hotkey_screenshot = 'F4'
 
-config = load_config()
-
 rf4_window = Rf4Window(logger, args)
 
 
@@ -38,7 +37,7 @@ if __name__ == '__main__':
     def change_pause(state):
         print('状态：', '暂停' if rf4_window.is_pause else '运行', '=>', state)
         if state:
-            rf4_window.all_stop()
+            rf4_window.stop_all()
             rf4_window.is_pause = True
         if not state:
             rf4_window.is_pause = False
@@ -68,12 +67,12 @@ if __name__ == '__main__':
             time.sleep(4)
             rf4_window.while_check_state()
 
-        case 'fangche':
+        case 'spin':
             rf4_window.show_window()
-            time.sleep(4)
+            time.sleep(1)
             while True:
                 time.sleep(0.2)
-                rf4_window.fangche()
+                rf4_window.spin_rod()
 
         case 'shuidi':
 

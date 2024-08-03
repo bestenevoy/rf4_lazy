@@ -19,6 +19,10 @@ class State(Flag):
     Home = auto()
     Menu = auto()
 
+    @staticmethod
+    def check_is_not_hook(state):
+        return state in [State.NoBait, State.Unassembled, State.Breakdown]
+
 
 @unique
 class Rods(Enum):

@@ -105,14 +105,15 @@ class Window(object):
         """截取屏幕上的部分区域"""
         return pyautogui.screenshot(region=(left, top, width, height))
 
-    def crop_img(self, x1, y1, x2, y2, save_path):
+    def crop_img(self, x1, y1, x2, y2, save_path=None):
         """
         args:
             x1, y1: 相对rf4窗口的起始位置
             x2, y2: 相对rf4窗口的结束位置
         """
         img = self._crop_region_by_abs(*self.parse_abs_pos((x1, y1)), x2-x1, y2-y1)
-        img.save(save_path)
+        if save_path:
+            img.save(save_path)
         return img
 
     # @cost_time
@@ -859,12 +860,13 @@ class Rf4Window(Window, Rf4Window10Patch):
                 print("imgs", len(self.float_detect.float_data.image_list))
                 while not ai_is_hook and not self.exit_wait_bite:
                     # print('截图间隔', time.time() - self.time_point)
-                    img = self.crop_img(*region, save_path=f'./{temp}/{count}.png')
+                    # img = self.crop_img(*region, save_path=f'./{temp}/{count}.png')
+                    img = self.crop_img(*region)
                     self.time_point = time.time()
                     ai_is_hook = self.float_detect.is_hook(img)
                     time.sleep(0.09)
                     if ai_is_hook: self.logger.info(f'ai_is_hook=>{ai_is_hook}')   # NoQA
-                    count += 1
+                    # count += 1
                 self.exit_wait_bite = False
                 self.float_detect.reset_state()
                 if count < 4:

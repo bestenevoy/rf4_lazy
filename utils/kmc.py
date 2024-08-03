@@ -131,3 +131,20 @@ class MouseControl(object):
                 pyautogui.mouseDown(self.x, self.y, button=self.button)
             elif self.mode == 1:
                 pydirectinput.mouseDown(self.x, self.y, button=self.button)
+
+
+def _mouse_scroll(count=1):
+    # 来源 https://segmentfault.com/a/1190000044984906
+    pyautogui.scroll(120*count)
+
+
+def mouse_scroll_up(count=1):
+    if count < 0:
+        count = -count
+    _mouse_scroll(count=count)
+
+
+def mouse_scroll_down(count=1):
+    if count < 0:
+        count = -count
+    _mouse_scroll(count=-count)

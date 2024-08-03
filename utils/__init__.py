@@ -1,7 +1,6 @@
 import logging
 import random
 from datetime import datetime
-import pyautogui as gui
 from threading import Timer
 from typing import Callable
 import tomlkit
@@ -12,7 +11,7 @@ import time
 from asyncio.coroutines import iscoroutinefunction
 
 
-def get_logger(level='INFO',name='rf4'):
+def get_logger(level='INFO', name='rf4'):
     _level = logging.INFO
     if level == 'INFO':
         _level = logging.INFO
@@ -20,9 +19,9 @@ def get_logger(level='INFO',name='rf4'):
         _level = logging.DEBUG
     else:
         _level = logging.INFO
-    logging.basicConfig(level = _level,format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    logging.basicConfig(level=_level, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     logger = logging.getLogger(name)
-    logger.setLevel(level = logging.INFO)
+    logger.setLevel(level=logging.INFO)
     log_filename = datetime.now().strftime("rf4-%Y-%m-%d.log")
     handler = logging.FileHandler(log_filename, encoding='utf-8')
     handler.setLevel(logging.INFO)
@@ -38,27 +37,8 @@ def load_config():
     return config
 
 
-"""mouse
-需要移动到操作库
-"""
-
-def _mouse_scroll(count=1):
-    # 来源 https://segmentfault.com/a/1190000044984906
-    gui.scroll(120*count)
-
-
-def mouse_scroll_up(count=1):
-    if count < 0: 
-        count = -count
-    _mouse_scroll(count=count)
-
-
-def mouse_scroll_down(count=1):
-    if count < 0: 
-        count = -count
-    _mouse_scroll(count=-count)
-
 """position"""
+
 
 def get_abs_pos(rel_pos, start_pos):
     # rel_pos: (x1,y1), relative_position
@@ -66,12 +46,11 @@ def get_abs_pos(rel_pos, start_pos):
     return (rel_pos[0]+start_pos[0], rel_pos[1]+start_pos[1])
 
 
-
 def random_delay_ms(start=100, end=1500):
     return random.randrange(start, end)
 
 
-def debounce(fn: Callable, delay:int=1) -> Callable:
+def debounce(fn: Callable, delay=1) -> Callable:
     """
     args:
         fn: Callable
@@ -101,37 +80,36 @@ class MouseShake():
         self.strength = strength
         self._range = range(*_range)
 
-    
     def start(self, n=10):
         # x, y = pyautogui.position()
         offset_random = random.choice(self._range)
         if offset_random < self._range[-1] / 2:
             n = 5
-        if abs(offset_random) < self._range[-1] / 10 or abs(offset_random)<n:
+        if abs(offset_random) < self._range[-1] / 10 or abs(offset_random) < n:
             return
         offset_x = random.choice(self._range) * self.strength
         offset_y = random.choice(self._range) * self.strength
         # offset_x = offset_random + x
         # offset_y = offset_random + y
         step_time = self.duration / n / 2
-        axis = random_path((0,0), (offset_x, offset_y), n)
+        axis = random_path((0, 0), (offset_x, offset_y), n)
         for off_x, off_y in axis:
             pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
             time.sleep(step_time)
         # axis = random_path((0,0), (-offset_x, -offset_y), n)
-        axis = [(-x, -y) for x,y in axis]
+        axis = [(-x, -y) for x, y in axis]
         for off_x, off_y in axis:
             pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
         # pydirectinput.moveTo(x,y)
-        
+
     def random_shake(self):
         if random.randint(0, 100) > 50:
             self.start()
 
 
 def random_path(point1, point2, n):
-    x1,y1 = point1
-    x2,y2 = point2
+    x1, y1 = point1
+    x2, y2 = point2
     x_flag = 1
     y_flag = 1
     abs_x = x2 - x1
@@ -145,8 +123,8 @@ def random_path(point1, point2, n):
 
     abs_x_s = [i for i in range(abs_x)]
     abs_y_s = [i for i in range(abs_y)]
-    random_X = random.choices(abs_x_s,k=n-1)
-    random_Y = random.choices(abs_y_s,k=n-1)
+    random_X = random.choices(abs_x_s, k=n-1)
+    random_Y = random.choices(abs_y_s, k=n-1)
 
     random_X.sort()
     random_Y.sort()
@@ -161,6 +139,7 @@ def random_path(point1, point2, n):
     # plt.show()
     return list(zip(random_X, random_Y))
 
+
 def hex_to_rgb(value):
     value = value.lstrip('#')
     lv = len(value)
@@ -169,7 +148,6 @@ def hex_to_rgb(value):
 
 def rgb_to_hex(rgb):
     return '#%02x%02x%02x' % rgb
-
 
 
 def cost_time(func):

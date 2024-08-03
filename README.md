@@ -16,6 +16,8 @@ pip install opencv-python
 pip install tomlkit
 pip install opencv-contrib-python
 pip install pynput
+
+scikit-learn
 tqdm
 
 pip install pydirectinput  游戏还得是这个控制库才管用

@@ -87,8 +87,6 @@ if __name__ == '__main__':
             rf4_window.show_window()
             time.sleep(4)
 
-            time.sleep(1)
-
         case 'crop':
             print(pyautogui.size())
             rf4_window.show_window()

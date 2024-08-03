@@ -360,11 +360,11 @@ def trian(model, mode="train", test_id=1):
 class FloatRodDetect(object):
     def __init__(self, model_path='./models/best_float_model_10fps_01_height_acc.pth', rf4_window=None):
         model.load_state_dict(torch.load(model_path))
-        model.eval()  # 将模型设为评估模式
         self.model = model.to('cuda')
         self.rf4_window = rf4_window
         self.float_data = ScreenCaptureDataset(rf4_window)
         # Training settings
+        model.eval()  # 将模型设为评估模式
 
     def is_hook(self, img):
         device = 'cuda'

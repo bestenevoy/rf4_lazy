@@ -28,6 +28,10 @@ def get_logger(level='INFO', name='rf4'):
     formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     handler.setFormatter(formatter)
     logger.addHandler(handler)
+    try:
+        logging.getLogger('comtypes').setLevel(level=logging.WARNING)
+    except Exception:
+        pass
     return logger
 
 

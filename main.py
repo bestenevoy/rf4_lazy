@@ -168,7 +168,7 @@ if __name__ == '__main__':
                             1. 如果没检测到有鱼，那么整理当前文件夹，并对此打标签为0
                             2. 检测到有鱼，对此打标签，为1
                         """
-                        rf4_window.crop_img(*region, save_path=f'./{tempdir}/{count}.png')
+                        rf4_window.crop_img(*region, f'./{tempdir}/{count}.png')
                         time.sleep(0.1)
                         count += 1
                         continue

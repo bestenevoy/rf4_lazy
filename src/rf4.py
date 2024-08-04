@@ -127,9 +127,7 @@ class Rf4Window11Patch(object):
 
     def _check_status_200(self):
         """钓具已经准备好了"""
-
-        region = lambda r: (r[0] - 10, r[1] - 10, r[2] + 10, r[3] + 10)
-        xy = self.locate_img(self.state_200_img, region=region(self.state_200), confidence=0.9)
+        xy = self.locate_img(self.state_200_img, region=self.expand_rgion(self.state_200), confidence=0.9)
         if xy:
             return True
         return False
@@ -234,7 +232,7 @@ class Rf4Window(Window, Rf4Window10Patch):
 
     def steam_login(self):
         STEAM_LOGIN_REL_POSITION = 544, 683, 210+544, 44+683
-        login_xy = self.locate_img(f'./media/{config['game']['language']}/steam_login.png', STEAM_LOGIN_REL_POSITION)
+        login_xy = self.locate_img(f"./media/{config['game']['language']}/steam_login.png", STEAM_LOGIN_REL_POSITION)
 
         if login_xy:
             center = pyautogui.center(login_xy)
@@ -709,6 +707,7 @@ class Rf4Window(Window, Rf4Window10Patch):
         exit(0)
 
     def init_float_rod(self):
+        # region = (568, 559, 729, 720)
         if not self.float_detect:
             self.float_detect = FloatRodDetect(rf4_window=self, model_path=config['game']['float_model_path'])
 
@@ -757,17 +756,20 @@ class Rf4Window(Window, Rf4Window10Patch):
 
                 count = 0
                 self.clear_temp(temp)
-                region = (568, 559, 729, 720)
                 ai_is_hook = False
+                self.float_detect.start()
                 while not ai_is_hook and not self.exit_wait_bite:
-                    # print('截图间隔', time.time() - self.time_point)
+                    if count % 50 == 0:
+                        self.logger.info(f'frame interval {time.time() - self.time_point}')
                     # img = self.crop_img(*region, save_path=f'./{temp}/{count}.png')
-                    img = self.crop_img(*region)
                     self.time_point = time.time()
-                    ai_is_hook = self.float_detect.is_hook(img)
-                    time.sleep(0.09)
+                    # img = self.crop_img(*region)
+                    # ai_is_hook = self.float_detect.is_hook(img)
+                    ai_is_hook = self.float_detect.is_hook()
+                    time.sleep(0.12)  # 等待截图
                     if ai_is_hook: self.logger.info(f'ai_is_hook=>{ai_is_hook}')   # NoQA
-                    # count += 1
+                    count += 1
+                self.float_detect.stop()
                 self.exit_wait_bite = False
                 self.float_detect.reset_state()
                 if count < 4:
@@ -836,7 +838,7 @@ class Rf4Window(Window, Rf4Window10Patch):
                         while _state not in State.Home | State.Ready:
                             self.try_ruhu()
                             time.sleep(1)
-                            self.logger('float rod 等待入户操作')
+                            self.logger.info('float rod 等待入户操作')
                             _state = self.get_rf4_status_client()  # 更新状态
                     return
 

@@ -2,6 +2,7 @@ import win32gui
 import win32con
 import pyautogui
 from utils import get_abs_pos, get_logger
+from utils import cost_time
 
 from ctypes import windll
 
@@ -75,7 +76,8 @@ class Window(object):
         """截取屏幕上的部分区域"""
         return pyautogui.screenshot(region=(left, top, width, height))
 
-    def crop_img(self, x1, y1, x2, y2, save_path):
+    @cost_time
+    def crop_img(self, x1, y1, x2, y2, save_path=None):
         """
         args:
             x1, y1: 相对rf4窗口的起始位置
@@ -124,3 +126,8 @@ class Window(object):
         """
         hwnd = self.hwnd
         SetWindowPos(hwnd, 0, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER)
+
+    def expand_region(self, region, padding=10):
+        r = region
+        p = padding
+        return (r[0] - p, r[1] - p, r[2] + p, r[3] + p)

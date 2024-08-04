@@ -4,11 +4,12 @@ import glob
 import os
 import random
 
-import matplotlib.pyplot as plt
+import dxcam
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
+import matplotlib.pyplot as plt
 # from linformer import Linformer
 from sklearn.model_selection import train_test_split
 # from torch.optim.lr_scheduler import StepLR
@@ -18,10 +19,19 @@ from vit_pytorch.vivit import ViT
 from torchvision import transforms
 from PIL import ImageGrab
 from PIL import Image
+
 from utils import load_config
 
 config = load_config()
 print(f"Torch: {torch.__version__}")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def normalizeCvImage(image_cv, device):
+    image = torch.from_numpy(image_cv).to(device)
+    image = image.permute(2, 0, 1)
+    image = (image - 127.5) / 127.5
+    return image
 
 
 def seed_everything(seed):
@@ -95,15 +105,6 @@ def generate_training_data(root_folder, num_images=10):
     idx = [i for i in range(len(images))]
     return images, labels, idx
 
-# # Example usage
-# root_folder = 'path/to/your/folders'
-# num_images = 10  # Specify the number of images to use from each folder
-# images, labels = generate_training_data(root_folder, num_images)
-
-# # Save or use the training data as needed
-# print(images.shape)
-# print(labels.shape)
-
 
 def load_images_from_folder1(folder, num_images=10):
     images = []
@@ -139,7 +140,7 @@ class FishDataset(Dataset):
     def __getitem__(self, idx):
         video = self.images[self.file_list[idx]]
         # video = load_images_from_folder(video_path)
-        video = video.permute(1, 0, 2, 3) 
+        video = video.permute(1, 0, 2, 3)
         label = self.labels[idx]
 
         return video, label
@@ -156,19 +157,28 @@ class FishDataset1(Dataset):
     def __getitem__(self, idx):
         video_path = self.file_list[idx]
         video = load_images_from_folder1(video_path, num_images=config['float_ai']['frames'])
-        video = video.permute(1, 0, 2, 3) 
+        video = video.permute(1, 0, 2, 3)
         label = int(video_path.split("_")[-1])
 
         return video, label
 
 
-class ScreenCaptureDataset(Dataset):
-    def __init__(self, window, num_frames=10, image_size=(161, 161)):
+class FloatSteamDataset(Dataset):
+    def __init__(self, window, num_frames=config['float_ai']['frames'], image_size=(161, 161)):
         self.window = window
         self.num_frames = num_frames
         self.image_size = image_size
         self.image_list = []
         self.transform = transforms.ToTensor()
+        self.cam = dxcam.create()
+
+    def start(self):
+        x, y = self.window.parse_abs_pos((568, 559))
+        bbox = (x, y, x+161, y+161)
+        self.cam.start(target_fps=self.num_frames, region=bbox)
+
+    def stop(self):
+        self.cam.stop()
 
     def test(self):
         """显示截取的图像"""
@@ -188,9 +198,8 @@ class ScreenCaptureDataset(Dataset):
 
     def update_image_list(self, img=None):
         """更新图像列表"""
-        if not img:
-            img = self.capture_screen()
-        img_tensor = self.transform(img)
+        frame = self.cam.get_latest_frame()
+        img_tensor = normalizeCvImage(frame, device=device)
         self.image_list.append(img_tensor)
         if len(self.image_list) > self.num_frames:
             self.image_list.pop(0)  # 保持最新的 num_frames 帧
@@ -261,7 +270,7 @@ def trian(model, mode="train", test_id=1):
     labels = [int(path.split('_')[-1]) for path in train_list]
     print('sum(labels) / len(labels)', sum(labels) / len(labels))
 
-    # train_list, valid_list = train_test_split(idx, 
+    # train_list, valid_list = train_test_split(idx,
     #                                         test_size=0.2,
     #                                         stratify=labels,
     #                                         random_state=seed)
@@ -330,7 +339,7 @@ def trian(model, mode="train", test_id=1):
                     acc = (val_output.argmax(dim=1) == label).float().mean()
                     epoch_val_accuracy += acc / len(valid_loader)
                     epoch_val_loss += val_loss / len(valid_loader)
-            
+
             if epoch > 8 and epoch_val_loss < best_val_loss:
                 best_val_loss = epoch_val_loss
                 torch.save(model.state_dict(), f"./models/{model_path_name}_loss_{int(best_val_loss*1000)}_acc_{int(epoch_val_accuracy*100)}.pth")
@@ -343,7 +352,7 @@ def trian(model, mode="train", test_id=1):
             print(
                 f"Epoch : {epoch+1} - loss : {epoch_loss:.4f} - acc: {epoch_accuracy:.4f} - val_loss : {epoch_val_loss:.4f} - val_acc: {epoch_val_accuracy:.4f}\n"
             )
-    
+
     model_name = input('输入模型名称:>') if not mode else mode
     model.load_state_dict(torch.load(f'./models/{model_name}.pth'))
     model.eval()  # 将模型设为评估模式
@@ -362,15 +371,20 @@ class FloatRodDetect(object):
         model.load_state_dict(torch.load(model_path))
         self.model = model.to('cuda')
         self.rf4_window = rf4_window
-        self.float_data = ScreenCaptureDataset(rf4_window)
+        self.float_data = FloatSteamDataset(rf4_window, num_frames=config['float_ai']['frames'])
         # Training settings
         model.eval()  # 将模型设为评估模式
 
-    def is_hook(self, img):
-        device = 'cuda'
+    def start(self):
+        self.float_data.start()
+
+    def stop(self):
+        self.float_data.stop()
+
+    def is_hook(self, img=None):
         data = self.float_data.get_item(img)
         data_stream_item = data.unsqueeze(0)
-        data_stream_item = data_stream_item.to(device)
+        # data_stream_item = data_stream_item.to(device)
         pred = model(data_stream_item).to('cpu')
         return torch.argmax(pred).item()
 

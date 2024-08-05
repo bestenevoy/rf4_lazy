@@ -4,39 +4,42 @@ from datetime import datetime
 from threading import Timer
 from typing import Callable
 import tomlkit
-import pydirectinput
+# import pydirectinput
 import time
-
-
+from .libs.kmbox import KmboxUsecase
 from asyncio.coroutines import iscoroutinefunction
 
 
-def get_logger(level='INFO', name='rf4'):
+def get_logger(level="INFO", name="rf4"):
     _level = logging.INFO
-    if level == 'INFO':
+    if level == "INFO":
         _level = logging.INFO
-    elif level == 'DEBUG':
+    elif level == "DEBUG":
         _level = logging.DEBUG
     else:
         _level = logging.INFO
-    logging.basicConfig(level=_level, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    logging.basicConfig(
+        level=_level, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    )
     logger = logging.getLogger(name)
     logger.setLevel(level=_level)
     log_filename = datetime.now().strftime("rf4-%Y-%m-%d.log")
-    handler = logging.FileHandler(log_filename, encoding='utf-8')
+    handler = logging.FileHandler(log_filename, encoding="utf-8")
     handler.setLevel(_level)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    formatter = logging.Formatter(
+        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    )
     handler.setFormatter(formatter)
     logger.addHandler(handler)
     try:
-        logging.getLogger('comtypes').setLevel(level=logging.WARNING)
+        logging.getLogger("comtypes").setLevel(level=logging.WARNING)
     except Exception:
         pass
     return logger
 
 
 def load_config():
-    with open('./config.toml', encoding='utf-8') as f:
+    with open("./config.toml", encoding="utf-8") as f:
         config = tomlkit.load(f)
     return config
 
@@ -47,7 +50,7 @@ def load_config():
 def get_abs_pos(rel_pos, start_pos):
     # rel_pos: (x1,y1), relative_position
     # start_pos: (x,y)
-    return (rel_pos[0]+start_pos[0], rel_pos[1]+start_pos[1])
+    return (rel_pos[0] + start_pos[0], rel_pos[1] + start_pos[1])
 
 
 def random_delay_ms(start=100, end=1500):
@@ -55,9 +58,8 @@ def random_delay_ms(start=100, end=1500):
 
 
 def random_sleep(mu, fluctuate=50):
-    """ms 毫秒
-    """
-    second = random.uniform(mu-50, mu+50)
+    """ms 毫秒"""
+    second = random.uniform(mu - 50, mu + 50)
     time.sleep(second / 1000)
 
 
@@ -84,14 +86,16 @@ def debounce(fn: Callable, delay=1) -> Callable:
     return _debounce, cancel
 
 
-class MouseShake():
-
+class MouseShake:
     def __init__(self, duration=0.45, strength=1, _range=[-50, 50]) -> None:
         self.duration = duration
         self.strength = strength
+        self.kmbox = KmboxUsecase()
         self._range = range(*_range)
 
     def start(self, n=10):
+        # import pyautogui
+
         # x, y = pyautogui.position()
         offset_random = random.choice(self._range)
         if offset_random < self._range[-1] / 2:
@@ -102,16 +106,23 @@ class MouseShake():
         offset_y = random.choice(self._range) * self.strength
         # offset_x = offset_random + x
         # offset_y = offset_random + y
-        step_time = self.duration / n / 2
-        axis = random_path((0, 0), (offset_x, offset_y), n)
-        for off_x, off_y in axis:
-            pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
-            time.sleep(step_time)
-        # axis = random_path((0,0), (-offset_x, -offset_y), n)
-        axis = [(-x, -y) for x, y in axis]
-        for off_x, off_y in axis:
-            pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
-        # pydirectinput.moveTo(x,y)
+        # step_time = self.duration / n / 2
+
+        self.kmbox.moveRel(offset_x, offset_y)
+        time.sleep(self.duration)
+        self.kmbox.moveRel(-offset_x, -offset_y)
+        # axis = random_path((0, 0), (offset_x, offset_y), n)
+        # for off_x, off_y in axis:
+        #     # pyautogui.moveRel(xOffset=off_x, yOffset=off_y)
+        #     ghostbox.movemouserelative(off_x, off_y)
+        #     # pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
+        #     time.sleep(step_time)
+        # # axis = random_path((0,0), (-offset_x, -offset_y), n)
+        # axis = [(-x, -y) for x, y in axis]
+        # for off_x, off_y in axis:
+        #     # pyautogui.moveRel(xOffset=off_x, yOffset=off_y)
+        #     ghostbox.movemouserelative(off_x, off_y)
+        #     time.sleep(step_time)
 
     def random_shake(self):
         if random.randint(0, 100) > 50:
@@ -134,8 +145,12 @@ def random_path(point1, point2, n):
 
     abs_x_s = [i for i in range(abs_x)]
     abs_y_s = [i for i in range(abs_y)]
-    random_X = random.choices(abs_x_s, k=n-1)
-    random_Y = random.choices(abs_y_s, k=n-1)
+    if len(abs_x_s) < n - 1 or len(abs_y_s) < n - 1:
+        print("random_path error")
+        print(abs_x_s)
+        print(abs_y_s)
+    random_X = random.choices(abs_x_s, k=n - 1)
+    random_Y = random.choices(abs_y_s, k=n - 1)
 
     random_X.sort()
     random_Y.sort()
@@ -143,35 +158,31 @@ def random_path(point1, point2, n):
     random_Y = random_Y if y_flag > 0 else [-i for i in random_Y]
     random_X.append(x2)
     random_Y.append(y2)
-    # import matplotlib.pyplot as plt
-    # plt.figure()
-    # # 绘制线条
-    # plt.plot(random_X, random_Y, marker='o', linestyle='-', color='blue')
-    # plt.show()
+
     return list(zip(random_X, random_Y))
 
 
 def hex_to_rgb(value):
-    value = value.lstrip('#')
+    value = value.lstrip("#")
     lv = len(value)
-    return tuple(int(value[i:i + lv // 3], 16) for i in range(0, lv, lv // 3))
+    return tuple(int(value[i: i + lv // 3], 16) for i in range(0, lv, lv // 3))
 
 
 def rgb_to_hex(rgb):
-    return '#%02x%02x%02x' % rgb
+    return "#%02x%02x%02x" % rgb
 
 
 def cost_time(func):
     def fun(*args, **kwargs):
         t = time.perf_counter()
         result = func(*args, **kwargs)
-        print(f'func {func.__name__} cost time:{time.perf_counter() - t:.8f} s')
+        print(f"func {func.__name__} cost time:{time.perf_counter() - t:.8f} s")
         return result
 
     async def func_async(*args, **kwargs):
         t = time.perf_counter()
         result = await func(*args, **kwargs)
-        print(f'func {func.__name__} cost time:{time.perf_counter() - t:.8f} s')
+        print(f"func {func.__name__} cost time:{time.perf_counter() - t:.8f} s")
         return result
 
     if iscoroutinefunction(func):

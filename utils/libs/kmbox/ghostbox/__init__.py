@@ -2,6 +2,12 @@ import platform
 from ctypes import *  # noqa
 import pathlib
 
+"""
+使用幽灵键鼠需要将屏幕缩放设置为100%
+禁止用于腾讯游戏
+"""
+
+
 base_dir = pathlib.Path(__file__).parent
 
 if platform.architecture()[0] == "64bit":
@@ -175,6 +181,10 @@ def setmousemovementdelay(maxd, mind):
 
 def setmousemovementspeed(speedvalue):
     return dll.setmousemovementspeed(speedvalue)
+
+
+def setmousemovementmode(mode):
+    return dll.setmousemovementmode(mode)
 
 
 # 加密狗操作

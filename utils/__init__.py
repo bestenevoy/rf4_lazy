@@ -5,6 +5,7 @@ from threading import Timer
 from typing import Callable
 import tomlkit
 # import pydirectinput
+import os
 import time
 from .libs.kmbox import KmboxUsecase
 from asyncio.coroutines import iscoroutinefunction
@@ -36,12 +37,6 @@ def get_logger(level="INFO", name="rf4"):
     except Exception:
         pass
     return logger
-
-
-def load_config():
-    with open("./config.toml", encoding="utf-8") as f:
-        config = tomlkit.load(f)
-    return config
 
 
 """position"""
@@ -210,3 +205,26 @@ class StateAutoController:
         if current_state != self.previous_state:
             self.action_func()
             self.previous_state = current_state
+
+
+def load_config():
+    # 加载全局配置文件
+    with open('./config.toml', 'r', encoding='utf-8') as global_file:
+        global_config = tomlkit.load(global_file)
+
+    # 检查local配置文件是否存在并加载
+    if os.path.exists('./local_config.toml'):
+        with open('./local_config.toml', 'r', encoding='utf-8') as local_file:
+            local_config = tomlkit.load(local_file)
+
+        # 递归合并local配置到全局配置
+        def merge_dicts(global_dict, local_dict):
+            for key, value in local_dict.items():
+                if isinstance(value, dict) and key in global_dict:
+                    merge_dicts(global_dict[key], value)
+                else:
+                    global_dict[key] = value
+
+        merge_dicts(global_config, local_config)
+
+    return global_config

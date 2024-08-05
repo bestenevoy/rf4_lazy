@@ -1,8 +1,8 @@
 # config.toml
 
 [user]
-username = "iamk1ng"
-password = "wrz123456"
+username = "your username"
+password = "your password"
 
 [img]
 float_region = [568,559,730,721]

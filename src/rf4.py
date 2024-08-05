@@ -9,6 +9,8 @@ from src.ai import FloatRodDetect
 from src.window import Window as BaseWindow
 from src.controller import Controller
 from utils import load_config
+from utils.rf_util import is_night
+from utils import StateAutoController
 import os
 import shutil
 import datetime
@@ -118,6 +120,7 @@ class Rf4Window(Window, Rf4StatePatch):
         self._wait_times = None
         self._spin_times_len = 1
         self._now_index = 0
+        self.light_controller = StateAutoController(is_night, self.keyboard_f.press)
 
         def __spin_line_shift(tag='fangche'):
             """pull line 加速"""
@@ -215,9 +218,9 @@ class Rf4Window(Window, Rf4StatePatch):
                     self.power_percent = int((i - 638) / width * 100)
                     return
 
-    def check_is_need_kaideng(self):
+    def auto_switch_light(self):
         # 根据时间判断是否需要开灯
-        pass
+        self.light_controller.check_and_execute()
 
     def update_body_power(self):
         """检测体力"""
@@ -360,7 +363,7 @@ class Rf4Window(Window, Rf4StatePatch):
         state = self.state
         if state in State.Unknown | State.Home:
             state = self.get_rf4_status_client()
-
+        self.auto_switch_light()
         self.pull_line_while()
 
         match state:
@@ -603,7 +606,7 @@ class Rf4Window(Window, Rf4StatePatch):
         state = self.state
         if state in State.Unknown | State.Home:
             state = self.get_rf4_status_client()
-
+        self.auto_switch_light()
         self.float_detect.reset_state()
         match state:
             case State.Unassembled:

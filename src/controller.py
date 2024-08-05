@@ -11,6 +11,7 @@ class Controller():
 
         self.keyboard_x = KeybordControl('x', hold=True, mode=1, logger=logger)
         self.keyboard_b = KeybordControl('b', mode=1, logger=logger)
+        self.keyboard_f = KeybordControl('f', mode=1, logger=logger)
         self.keyboard_0 = KeybordControl('0', mode=1, logger=logger)
         self.keyboard_1 = KeybordControl('1', mode=1, logger=logger)
         self.keyboard_2 = KeybordControl('2', mode=1, logger=logger)

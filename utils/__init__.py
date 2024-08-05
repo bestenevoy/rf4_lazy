@@ -4,7 +4,7 @@ from datetime import datetime
 from threading import Timer
 from typing import Callable
 import tomlkit
-# import pydirectinput
+import pydirectinput
 import os
 import time
 from .libs.kmbox import KmboxUsecase
@@ -101,23 +101,23 @@ class MouseShake:
         offset_y = random.choice(self._range) * self.strength
         # offset_x = offset_random + x
         # offset_y = offset_random + y
-        # step_time = self.duration / n / 2
+        step_time = self.duration / n / 2
+        if self.kmbox.is_available:
+            self.kmbox.moveRel(offset_x, offset_y)
+            time.sleep(self.duration)
+            self.kmbox.moveRel(-offset_x, -offset_y)
+            return
 
-        self.kmbox.moveRel(offset_x, offset_y)
-        time.sleep(self.duration)
-        self.kmbox.moveRel(-offset_x, -offset_y)
-        # axis = random_path((0, 0), (offset_x, offset_y), n)
-        # for off_x, off_y in axis:
-        #     # pyautogui.moveRel(xOffset=off_x, yOffset=off_y)
-        #     ghostbox.movemouserelative(off_x, off_y)
-        #     # pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
-        #     time.sleep(step_time)
-        # # axis = random_path((0,0), (-offset_x, -offset_y), n)
-        # axis = [(-x, -y) for x, y in axis]
-        # for off_x, off_y in axis:
-        #     # pyautogui.moveRel(xOffset=off_x, yOffset=off_y)
-        #     ghostbox.movemouserelative(off_x, off_y)
-        #     time.sleep(step_time)
+        axis = random_path((0, 0), (offset_x, offset_y), n)
+        for off_x, off_y in axis:
+            # pyautogui.moveRel(xOffset=off_x, yOffset=off_y)
+            pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
+            time.sleep(step_time)
+        # axis = random_path((0,0), (-offset_x, -offset_y), n)
+        axis = [(-x, -y) for x, y in axis]
+        for off_x, off_y in axis:
+            pydirectinput.moveRel(xOffset=off_x, yOffset=off_y)
+            time.sleep(step_time)
 
     def random_shake(self):
         if random.randint(0, 100) > 50:

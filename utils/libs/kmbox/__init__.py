@@ -1,10 +1,18 @@
 from . import ghostbox
+import logging
+
+
+logger = logging.getLogger('kmbox')
+logger.setLevel(level=logging.INFO)
 
 
 class KmboxUsecase(object):
+
     def __init__(self):
-        ghostbox.opendevice(0)
-        print(ghostbox.setmousemovementmode(2))
+        self.is_available = ghostbox.opendevice(0)
+        ghostbox.setmousemovementmode(2)
+        msg = '已检测到 KM-Box 硬件设备' if self.is_available else '没有检测到 KM-Box 硬件设备'
+        logger.info(msg)
 
     def key_down(self, name):
         pass

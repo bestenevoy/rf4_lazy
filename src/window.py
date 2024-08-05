@@ -103,6 +103,7 @@ class Window(object):
             x, y = self.parse_abs_pos((x1, y1))
             return (x, y, width, height)
         try:
+            img = str(img)
             return pyautogui.locateOnScreen(img, confidence=confidence, region=_parse_region(region), grayscale=grayscale)
         except pyautogui.ImageNotFoundException:
             return None

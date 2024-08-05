@@ -164,16 +164,17 @@ class FishDataset1(Dataset):
 
 
 class FloatSteamDataset(Dataset):
-    def __init__(self, window, num_frames=config['float_ai']['frames'], image_size=(161, 161)):
+    def __init__(self, window, region=[], num_frames=config['float_ai']['frames'], image_size=(161, 161)):
         self.window = window
         self.num_frames = num_frames
         self.image_size = image_size
         self.image_list = []
+        self.region = region
         self.transform = transforms.ToTensor()
         self.cam = dxcam.create()
 
     def start(self):
-        x, y = self.window.parse_abs_pos((568, 559))
+        x, y = self.window.parse_abs_pos(self.region)
         bbox = (x, y, x+161, y+161)
         self.cam.start(target_fps=self.num_frames, region=bbox)
 
@@ -182,7 +183,7 @@ class FloatSteamDataset(Dataset):
 
     def test(self):
         """显示截取的图像"""
-        x, y = self.window.parse_abs_pos((568, 559))
+        x, y = self.window.parse_abs_pos(self.region)
         img = ImageGrab.grab(bbox=(x, y, x+161, y+161))  # 自定义捕获区域
         # img.show()
         plt.imshow(img)
@@ -190,7 +191,7 @@ class FloatSteamDataset(Dataset):
 
     def capture_screen(self):
         """截取屏幕图像并返回"""
-        x, y = self.window.parse_abs_pos((568, 559))
+        x, y = self.window.parse_abs_pos(self.region)
         img = ImageGrab.grab(bbox=(x, y, x+161, y+161))  # 自定义捕获区域
         img = img.resize(self.image_size)  # 调整图像大小
         img = img.convert('RGB')  # 确保图像为 RGB 格式
@@ -367,11 +368,11 @@ def trian(model, mode="train", test_id=1):
 
 
 class FloatRodDetect(object):
-    def __init__(self, model_path='./models/best_float_model_10fps_01_height_acc.pth', rf4_window=None):
+    def __init__(self, region=[], model_path='./models/best_float_model_10fps_01_height_acc.pth', rf4_window=None):
         model.load_state_dict(torch.load(model_path))
         self.model = model.to('cuda')
         self.rf4_window = rf4_window
-        self.float_data = FloatSteamDataset(rf4_window, num_frames=config['float_ai']['frames'])
+        self.float_data = FloatSteamDataset(rf4_window, region=region, num_frames=config['float_ai']['frames'])
         # Training settings
         model.eval()  # 将模型设为评估模式
 

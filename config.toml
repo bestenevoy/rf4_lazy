@@ -25,6 +25,10 @@ window_size = [1280, 768]
 wait_times = [1.5, 1]
 spin_times = [0.2, 0.3]
 
+[float_rod]
+
+float_region_start = [567, 552]
+
 [float_ai]
 epochs = 20
 frames = 20

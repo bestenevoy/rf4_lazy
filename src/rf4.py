@@ -338,7 +338,20 @@ class Rf4Window(Window, Rf4StatePatch):
         self.to_state(State.WaitBite)
 
     def place_bottom_rod(self):
-        pass
+        # 放置手竿
+        self.logger.info("放置手竿")
+        # x, y = pyautogui.position()
+
+        self.left_mouse_ctrl.down()
+
+        random_sleep(1000, 50)  # 模拟鼠标力度
+        self.left_mouse_ctrl.up()
+        random_sleep(3000, 200)   # 等待出完线
+        self.keyboard_x.press()
+        self.keyboard_0.press()
+        # if next_yugan == 1:
+        #     self.yugan_number = 1
+        #     self.keyboard_1.press()
 
     def get_spin_and_wait_time(self):
         if not self._spin_times:
@@ -452,7 +465,9 @@ class Rf4Window(Window, Rf4StatePatch):
                 else:
                     self.stop_all()
                     """不在Home页面，那么进入到上鱼页面，等待入户或者释放"""
-                    while _state in State.Bite | State.WaitBite | State.Unknown:  # 检测到处于 Home 界面，则推出循环
+                    # while _state in State.Bite | State.WaitBite | State.Unknown:  # 检测到处于 Home 界面，则推出循环
+                    # _state 不可能为 State.Bite | State.WaitBite
+                    while _state == State.Unknown:  # 检测到处于 Home 界面，则推出循环
                         time.sleep(1)
                         self.logger.info('spin rod 等待入户操作')
                         self.logger.debug(_state)
@@ -464,97 +479,102 @@ class Rf4Window(Window, Rf4StatePatch):
                 self.logger.info(state)
         # random_sleep(200, 20)
 
-    def shuidi(self, next_yugan=0):
+    def bottom_rod(self, next_yugan=0):
         """检查鱼竿状态, 水底杆"""
 
         if self.is_pause:
             self.stop_all(tag='', log=False)
+            time.sleep(1)
             return
-        # v = self._get_rf4_status_steam()
-        v = self._get_rf4_status_client() if self.args.client == 'client' else self._get_rf4_status_steam()
 
-        def place_yugan():
-            # 放置手竿
-            self.logger.info("放置手竿")
-            # x, y = pyautogui.position()
-            # pyautogui.mouseDown(x, y, button='left')
-            self.left_mouse_ctrl.down()
-            # pydirectinput.moveRel(xOffset=0, yOffset=120 * 1, relative=True)
-            time.sleep(1)  # 模拟鼠标力度
-            self.left_mouse_ctrl.up()
-            time.sleep(3)  # 等待出完线
-            self.keyboard_x.press()
-            self.keyboard_0.press()
-            if next_yugan == 1:
-                self.yugan_number = 1
-                self.keyboard_1.press()
+        state = self.state
+        if state in State.Unknown | State.Home:
+            state = self.get_rf4_status_client()
+        self.auto_switch_light()
 
-        def check_is_need_replace():
+        def replace_bottom_rod():
             self.stop_pull_line()
             self.keyboard_0.press()
             if next_yugan == 1:
                 self.yugan_number = 1
                 self.keyboard_1.press()
 
-        if v == 20:
-            # 杆子未组装，或者鱼饵未装备
-            self.stop_all(tag='status=>20 (400)')
-            self.try_ruhu()
-            if self.change_status(400):
-                self.logger.info("鱼竿未就绪")
-                self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-                exit(0)
-            return True
+        match state:
+            case State.Unassembled:
+                self.to_unassembled()
 
-        if v == 40:
-            # 杆子未组装，鱼饵未装备
-            if self.change_status(401):
-                self.stop_all(tag='status=>40 (401)')
-                self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-                exit(0)
-            return True
+            case State.NoBait:
+                self.to_no_bait()
 
-        if v == 48:
-            self.stop_all(tag='status=>48 (200)')
-            self.try_ruhu()
-            if self.change_status(200):
-                place_yugan()
-                self.logger.info("杆子已就绪")
-            return
-        # print('STATE', self.STATUS, 'NOW', v)
+            case State.Breakdown:
+                self.to_rod_breakdown()
 
-        if self.STATUS == 666:
-            self.eval_force()
-            self.pull_line()   # 水底上鱼就收线，然后重新抛竿
-            self.pull_line_right()
-            self.check_pull_line_is_need_shift()
+            case State.Ready:
+                self.stop_all(tag=f'status=>{State.Ready}')
+                self.logger.info("Spinning Rod is Ready")
+                self.place_bottom_rod()
+                self.exit_wait_bite = False
 
-        else:
-            self.stop_pull_line_right()
-            self.stop_pull_line_shift()
+            case State.Home | State.WaitBite:
+                self.logger.info('State.WaitBite')
+                self.exit_wait_bite = False
+                time.sleep(1.5)
 
-        if self.STATUS == 0 or self.STATUS == 666:
-            on_status, is_change = self.detect_fish_on_hook()
-            # print('detect_fish_on_hook', on_status, is_change)
-            if on_status:
+                is_hook = self.is_fish_on_hook()
+
+                # 只能转移到 Bite
+                if is_hook:
+                    is_change = self.to_state(State.Bite)
+                    self.eval_force()
+                    self.pull_line()   # 水底上鱼就收线，然后重新抛竿
+                    self.pull_line_right()
+                    self.auto_switch_shift()
+                    if is_change: self.logger.info("水底杆已上鱼") # NoQA
+                else:
+                    self.stop_all()
+                    _state = self.get_rf4_status_client()
+                    if _state != State.Home:
+                        self.logger.info(f'鱼竿状态发生变化 {state} => {_state}')
+                        self.to_state(_state)
+
+            case State.Bite:
+                on_status = self.is_fish_on_hook()
+                """鱼上钩"""
+                if on_status:
+                    # 鱼上钩
+                    self.eval_force()
+                    self.pull_line_right()
+                    self.auto_switch_shift()
+                    return
+
+                # time.sleep(1)
+                self.stop_all()
+                at_home = self.check_at_home()
+                _state = self.get_rf4_status_client()  # 获取最新的状态
+
+                if at_home:
+                    # 脱钩 停止拉杆
+                    if _state == State.Home:
+                        self.logger.debug('脱钩 停止拉杆')
+                        self.stop_all()
+                        self.to_state(State.WaitBite)
+                        replace_bottom_rod()
+                    else:
+                        self.stop_all()
+                        self.to_state(_state)
+                    return
+
+                """不在Home页面，那么进入到上鱼页面，等待入户或者释放"""
+                while _state == State.Unknown:
+                    self.try_ruhu()
+                    time.sleep(1)
+                    self.logger.info('bottom rod 等待入户操作')
+                    _state = self.get_rf4_status_client()  # 更新状态
+
                 self.eval_force()
-                self.pull_line()
-                self.pull_line_right()
-                self.check_pull_line_is_need_shift()
-                # print("当前力度：", self.power_percent)
-                if is_change: self.logger.info("手竿已上鱼") # NoQA
-                return True
-            # print("当前没有上鱼")
-
-        if v == 0:
-            """ 放最后一个 """
-            self.stop_pull_line_right()
-            self.stop_pull_line_shift()
-            self.try_ruhu(callback=place_yugan, fail_call=check_is_need_replace)
-
-            if self.change_status(0):
-                self.logger.info("无鱼竿状态")
-            return True
+                self.auto_switch_shift()
+            case _:
+                self.logger.error(state)
 
         return False
 
@@ -759,4 +779,4 @@ class Rf4Window(Window, Rf4StatePatch):
         time.sleep(0.1)
         self.stop_all()
         self.yugan_number = num
-        self.STATUS = -999
+        self.state = State.Unknown

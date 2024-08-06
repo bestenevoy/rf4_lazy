@@ -372,15 +372,20 @@ class FloatRodDetect(object):
         model.load_state_dict(torch.load(model_path))
         self.model = model.to('cuda')
         self.rf4_window = rf4_window
+        self.running = False
         self.float_data = FloatSteamDataset(rf4_window, region=region, num_frames=config['float_ai']['frames'])
         # Training settings
         model.eval()  # 将模型设为评估模式
 
     def start(self):
-        self.float_data.start()
+        if not self.running:
+            self.float_data.start()
+            self.running = True
 
     def stop(self):
-        self.float_data.stop()
+        if self.running:
+            self.float_data.stop()
+            self.running = False
 
     def is_hook(self, img=None):
         data = self.float_data.get_item(img)

@@ -10,7 +10,7 @@ from src.window import Window as BaseWindow
 from src.controller import Controller
 from utils import load_config
 from utils.rf_util import is_night
-from utils import StateAutoController
+from utils.timed import TimedStateController
 import os
 import shutil
 import datetime
@@ -120,7 +120,9 @@ class Rf4Window(Window, Rf4StatePatch):
         self._wait_times = None
         self._spin_times_len = 1
         self._now_index = 0
-        self.light_controller = StateAutoController(is_night, self.keyboard_f.press)
+
+        TimedStateController(1, self.parse_window_position)
+        TimedStateController(10, self.keyboard_f.press, is_night)
 
         def __spin_line_shift(tag='fangche'):
             """pull line 加速"""
@@ -217,10 +219,6 @@ class Rf4Window(Window, Rf4StatePatch):
                 if self.match_color((i, 742), f_1_c):
                     self.power_percent = int((i - 638) / width * 100)
                     return
-
-    def auto_switch_light(self):
-        # 根据时间判断是否需要开灯
-        self.light_controller.check_and_execute()
 
     def update_body_power(self):
         """检测体力"""
@@ -376,7 +374,6 @@ class Rf4Window(Window, Rf4StatePatch):
         state = self.state
         if state in State.Unknown | State.Home:
             state = self.get_rf4_status_client()
-        self.auto_switch_light()
         self.pull_line_while()
 
         match state:
@@ -490,7 +487,6 @@ class Rf4Window(Window, Rf4StatePatch):
         state = self.state
         if state in State.Unknown | State.Home:
             state = self.get_rf4_status_client()
-        self.auto_switch_light()
 
         def replace_bottom_rod():
             self.stop_pull_line()
@@ -626,7 +622,7 @@ class Rf4Window(Window, Rf4StatePatch):
         state = self.state
         if state in State.Unknown | State.Home:
             state = self.get_rf4_status_client()
-        self.auto_switch_light()
+
         self.float_detect.reset_state()
         match state:
             case State.Unassembled:
@@ -672,7 +668,7 @@ class Rf4Window(Window, Rf4StatePatch):
                     time.sleep(0.12)  # 等待截图
                     if ai_is_hook: self.logger.info(f'ai_is_hook=>{ai_is_hook}')   # NoQA
                     count += 1
-                self.float_detect.stop()
+                # self.float_detect.stop()
                 self.exit_wait_bite = False
                 self.float_detect.reset_state()
                 if count < 4:

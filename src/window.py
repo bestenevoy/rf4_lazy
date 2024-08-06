@@ -32,10 +32,10 @@ class Window(object):
         self.bottom = 0
 
         if self.left == 0 and self.bottom == 0:
-            self.get_window()
+            self.parse_window_position()
             self.logger.info(f"窗口位置:{self.left}, {self.top}, {self.right}, {self.bottom}")
 
-    def get_window(self):
+    def parse_window_position(self):
         try:
             # 获取后台窗口的句柄，注意后台窗口不能最小化
             if self.hwnd is None: self._get_hwnd()  # NoQA
@@ -56,6 +56,7 @@ class Window(object):
     def _get_hwnd(self):
         # UnityWndClass 也可以为 None
         self.hwnd = win32gui.FindWindow(self.CLASS_NAME, self.WINDOW_NAME)  # 窗口的类名可以用Visual Studio的SPY++工具获取
+        return self.hwnd
 
     def parse_abs_pos(self, rel_pos):
         """从窗口相对坐标解析到屏幕绝对位置"""

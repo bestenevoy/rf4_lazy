@@ -186,27 +186,6 @@ def cost_time(func):
         return fun
 
 
-class StateAutoController:
-    def __init__(self, condition_func, action_func):
-        """
-        初始化状态控制器
-        :param condition_func: 条件函数，返回布尔值
-        :param action_func: 执行函数，在条件函数状态发生变化时调用
-        """
-        self.condition_func = condition_func
-        self.action_func = action_func
-        self.previous_state = self.condition_func()
-
-    def check_and_execute(self):
-        """
-        检测条件函数状态是否发生变化，并在变化时执行操作函数
-        """
-        current_state = self.condition_func()
-        if current_state != self.previous_state:
-            self.action_func()
-            self.previous_state = current_state
-
-
 def load_config():
     # 加载全局配置文件
     with open('./config.toml', 'r', encoding='utf-8') as global_file:

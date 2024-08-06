@@ -310,16 +310,47 @@ class Rf4Window(Window, Rf4StatePatch):
             return State.Home
         return State.Unknown
 
+    def to_state(self, state: State):
+        if state == self.state:
+            return False
+        self.state = state
+        self.logger.info(f"状态转移=>{self.state}")
+        return True
+
+    def clear_temp(self, temp):
+        filelist = os.listdir(temp)
+        for file in filelist:
+            os.remove(os.path.join(temp, file))
+
+    def to_unassembled(self):
+        """杆子未组装，或者鱼饵未装备"""
+        self.stop_all(tag=f'status=>{State.Unassembled.name}')
+        self.logger.info("鱼竿未就绪")
+        self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
+        exit(0)
+
+    def to_no_bait(self):
+        """杆子未组装，或者鱼饵未装备"""
+        self.stop_all(tag=f'status=>{State.NoBait.name}')
+        self.logger.info("鱼饵未就绪，退出脚本模式")
+        exit(0)
+
+    def to_rod_breakdown(self):
+        """杆子未组装，鱼饵未装备"""
+        self.stop_all(tag=f'status=>{State.Breakdown}')
+        self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
+        exit(0)
+
     def place_float_rod(self):
         # 放置手竿
         self.logger.info("放置手竿")
 
         self.mouse_shake.random_shake()
 
-        self.left_mouse_ctrl.down()
-        random_sleep(1000, 50)  # 模拟鼠标力度
-        self.left_mouse_ctrl.up()
-        random_sleep(3000, 200)  # 等待出完线
+        self.pull_line()          # 出线
+        random_sleep(1000, 50)    # 模拟鼠标力度
+        self.stop_pull_line()     # 停止出线
+        random_sleep(3000, 200)   # 等待出完线
         self.to_state(State.WaitBite)
 
     def place_spin_rod(self):
@@ -330,7 +361,7 @@ class Rf4Window(Window, Rf4StatePatch):
         random_sleep(1000, 50)  # 模拟鼠标力度
         self.keyboard_shift.up()
         self.keyboard_x.up()
-        # self.left_mouse_ctrl.up()
+
         random_sleep(3000, 200)  # 等待出完线
         self.logger.info("place spin rod => done")
         self.to_state(State.WaitBite)
@@ -338,18 +369,12 @@ class Rf4Window(Window, Rf4StatePatch):
     def place_bottom_rod(self):
         # 放置手竿
         self.logger.info("放置手竿")
-        # x, y = pyautogui.position()
-
-        self.left_mouse_ctrl.down()
-
-        random_sleep(1000, 50)  # 模拟鼠标力度
-        self.left_mouse_ctrl.up()
+        self.pull_line()          # 出线
+        random_sleep(1000, 50)    # 模拟鼠标力度
+        self.stop_pull_line()     # 停止出线
         random_sleep(3000, 200)   # 等待出完线
         self.keyboard_x.press()
         self.keyboard_0.press()
-        # if next_yugan == 1:
-        #     self.yugan_number = 1
-        #     self.keyboard_1.press()
 
     def get_spin_and_wait_time(self):
         if not self._spin_times:
@@ -512,7 +537,7 @@ class Rf4Window(Window, Rf4StatePatch):
                 self.exit_wait_bite = False
 
             case State.Home | State.WaitBite:
-                self.logger.info('State.WaitBite')
+                self.logger.info(f'State {state}')
                 self.exit_wait_bite = False
                 time.sleep(1.5)
 
@@ -573,37 +598,6 @@ class Rf4Window(Window, Rf4StatePatch):
                 self.logger.error(state)
 
         return False
-
-    def to_state(self, state: State):
-        if state == self.state:
-            return False
-        self.state = state
-        self.logger.info(f"状态转移=>{self.state}")
-        return True
-
-    def clear_temp(self, temp):
-        filelist = os.listdir(temp)
-        for file in filelist:
-            os.remove(os.path.join(temp, file))
-
-    def to_unassembled(self):
-        """杆子未组装，或者鱼饵未装备"""
-        self.stop_all(tag=f'status=>{State.Unassembled.name}')
-        self.logger.info("鱼竿未就绪")
-        self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-        exit(0)
-
-    def to_no_bait(self):
-        """杆子未组装，或者鱼饵未装备"""
-        self.stop_all(tag=f'status=>{State.NoBait.name}')
-        self.logger.info("鱼饵未就绪，退出脚本模式")
-        exit(0)
-
-    def to_rod_breakdown(self):
-        """杆子未组装，鱼饵未装备"""
-        self.stop_all(tag=f'status=>{State.Breakdown}')
-        self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-        exit(0)
 
     def init_float_rod(self):
         # region = (568, 559, 729, 720)
@@ -745,34 +739,3 @@ class Rf4Window(Window, Rf4StatePatch):
                 self.auto_switch_shift()
             case _:
                 self.logger.error(state)
-
-    def while_check_state(self):
-        while True:
-            """
-            yugan_number 0 空置
-            yugan_number 1 是纺车杆
-            yugan_number 2 是水底杆
-            yugan_number 3 是水底杆
-            yugan_number 4 是水底杆
-            yugan_number 5 是铲子
-
-            """
-            time.sleep(0.2)
-            if self.yugan_number == 0:
-                continue
-            elif self.yugan_number == 1:
-                self.spin_rod()
-            elif self.yugan_number == 2:
-                self.shuidi(next_yugan=1)
-            elif self.yugan_number == 3:
-                self.shuidi(next_yugan=1)
-            else:
-                pass
-
-            # if self.yugan_number == 4: return self.shuidi()
-
-    def change_yugan(self, num: int):
-        time.sleep(0.1)
-        self.stop_all()
-        self.yugan_number = num
-        self.state = State.Unknown

@@ -64,7 +64,6 @@ if __name__ == '__main__':
             time.sleep(4)
             rf4_window.show_window()
             time.sleep(4)
-            rf4_window.while_check_state()
 
         case 'spin':
             rf4_window.show_window()
@@ -73,13 +72,13 @@ if __name__ == '__main__':
                 time.sleep(0.2)
                 rf4_window.spin_rod()
 
-        case 'shuidi':
+        case 'bottom':
 
             rf4_window.show_window()
             time.sleep(4)
             while True:
                 time.sleep(0.2)
-                rf4_window.shuidi()
+                rf4_window.bottom_rod()
 
         case 'test':
             rf4_window.show_window()
@@ -93,20 +92,8 @@ if __name__ == '__main__':
             rf4_window.save_screenshot(f'./media/rf4-{args.save_name}.png')
             region = 567, 562, 569, 718
             rf4_window.crop_img(*region, './test2.png')
-            # rf4_window.crop_status_200()
-            # rf4_window.crop_fish_img()
-            # rf4_window.crop_status_400()
-            # rf4_window.crop_status_401()
-            # rf4_window.crop_status_404()
 
-            # rf4_window._crop_space()
-            # rf4_window._crop_backspace()
-
-        case 'train':
-            while True:
-                time.sleep(0.2)
-
-        case 'float_rod':
+        case 'float':
             # python main.py -m float_rod
             rf4_window.show_window()
             time.sleep(4)

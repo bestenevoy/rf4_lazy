@@ -9,7 +9,7 @@ from src.ai import FloatRodDetect
 from src.window import Window as BaseWindow
 from src.controller import Controller
 from utils import load_config
-from utils.rf_util import is_night
+from utils.rf_util import is_night, calculate_time
 from utils.timed import TimedStateController
 import os
 import shutil
@@ -32,6 +32,8 @@ SWP_NOZORDER = 0x0004
 language = config['game']['language']
 float_region_start_point = config['float_rod']['float_region_start']
 img_orc_path = pathlib.Path(__file__).parent.parent / 'media' / language
+float_force_percent = config['float_rod']['force_percent']
+bottom_force_percent = config['bottom_rod']['force_percent']
 
 os_name = platform.platform()
 _system = 'win11' if os_name.startswith('Windows-11') else 'win10'
@@ -348,7 +350,8 @@ class Rf4Window(Window, Rf4StatePatch):
         self.mouse_shake.random_shake()
 
         self.pull_line()          # 出线
-        random_sleep(1000, 50)    # 模拟鼠标力度
+        # 模拟鼠标力度
+        random_sleep(calculate_time(float_force_percent) * 1000, 20)
         self.stop_pull_line()     # 停止出线
         random_sleep(3000, 200)   # 等待出完线
         self.to_state(State.WaitBite)
@@ -370,11 +373,13 @@ class Rf4Window(Window, Rf4StatePatch):
         # 放置手竿
         self.logger.info("放置手竿")
         self.pull_line()          # 出线
-        random_sleep(1000, 50)    # 模拟鼠标力度
+        # 模拟鼠标力度
+        random_sleep(calculate_time(bottom_force_percent) * 1000, 20)
         self.stop_pull_line()     # 停止出线
         random_sleep(3000, 200)   # 等待出完线
         self.keyboard_x.press()
         self.keyboard_0.press()
+        self.to_state(State.Home)
 
     def get_spin_and_wait_time(self):
         if not self._spin_times:
@@ -595,7 +600,7 @@ class Rf4Window(Window, Rf4StatePatch):
                 self.eval_force()
                 self.auto_switch_shift()
             case _:
-                self.logger.error(state)
+                pass
 
         return False
 

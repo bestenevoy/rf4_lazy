@@ -47,3 +47,15 @@ def is_night():
     if game_hour >= 20 or game_hour < 8:
         return True
     return False
+
+
+def calculate_time(force_percent, base_force=60, base_time=1):
+    """
+    根据力度计算时间
+
+    :param force_percent: 力度百分比
+    :param base_force: 基础力度（在基础时间下的力度），默认值为60%
+    :param base_time: 基础时间，默认值为1秒
+    :return: 计算得到的时间（秒）
+    """
+    return (force_percent / base_force) * base_time

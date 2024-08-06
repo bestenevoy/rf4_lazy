@@ -21,13 +21,15 @@ float_model_path = "./models/best_float_model_aug_samples_200_20fps_01_acc_90.pt
 window_size = [1280, 768]
 
 [spin_rod]
-
 wait_times = [1.5, 1]
 spin_times = [0.2, 0.3]
 
 [float_rod]
-
+force_percent = 60   # 百分数
 float_region_start = [567, 552]
+
+[bottom_rod]
+force_percent = 60   # 百分数
 
 [float_ai]
 epochs = 20

@@ -52,9 +52,9 @@ def random_delay_ms(start=100, end=1500):
     return random.randrange(start, end)
 
 
-def random_sleep(mu, fluctuate=50):
+def random_sleep(ms, fluctuate=50):
     """ms 毫秒"""
-    second = random.uniform(mu - 50, mu + 50)
+    second = random.uniform(ms - fluctuate, ms + fluctuate)
     time.sleep(second / 1000)
 
 

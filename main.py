@@ -69,7 +69,7 @@ if __name__ == '__main__':
             rf4_window.show_window()
             time.sleep(1)
             while True:
-                time.sleep(0.2)
+                time.sleep(0.1)
                 rf4_window.spin_rod()
 
         case 'bottom':
@@ -77,7 +77,7 @@ if __name__ == '__main__':
             rf4_window.show_window()
             time.sleep(4)
             while True:
-                time.sleep(0.2)
+                time.sleep(0.1)
                 rf4_window.bottom_rod()
 
         case 'test':
@@ -96,7 +96,7 @@ if __name__ == '__main__':
         case 'float':
             # python main.py -m float_rod
             rf4_window.show_window()
-            time.sleep(4)
+            time.sleep(2)
 
             def flag_to_false(x, y, button, pressed):
                 if not button == pynput.mouse.Button.left:
@@ -108,6 +108,7 @@ if __name__ == '__main__':
             listener.start()
 
             while True:
+                time.sleep(0.1)
                 rf4_window.float_rod()
 
         case 'gather_float_img':

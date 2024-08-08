@@ -82,10 +82,10 @@ def debounce(fn: Callable, delay=1) -> Callable:
 
 
 class MouseShake:
-    def __init__(self, duration=0.45, strength=1, _range=[-50, 50]) -> None:
+    def __init__(self, duration=0.45, strength=1, _range=[-50, 50], logger=None) -> None:
         self.duration = duration
         self.strength = strength
-        self.kmbox = KmboxUsecase()
+        self.kmbox = KmboxUsecase(logger=logger)
         self._range = range(*_range)
 
     def start(self, n=10):

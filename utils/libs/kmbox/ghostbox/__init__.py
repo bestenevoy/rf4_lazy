@@ -152,7 +152,7 @@ def movemouserelative(x, y):
 
 
 def movemouseto(x, y):
-    return dll.movemouseto(x, y)
+    return dll.movemouseto(int(x), int(y))
 
 
 def movemousewheel(z):

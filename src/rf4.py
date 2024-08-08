@@ -53,7 +53,7 @@ class Window(BaseWindow, Controller):
         BaseWindow.__init__(self, logger=logger)
         Controller.__init__(self, logger=logger)
 
-        self.mouse_shake = MouseShake()
+        self.mouse_shake = MouseShake(logger=logger)
 
 
 class Rf4StatePatch(BaseWindow):
@@ -504,7 +504,6 @@ class Rf4Window(Window, Rf4StatePatch):
                         self.to_state(_state)
             case _:
                 self.logger.info(state)
-        # random_sleep(200, 20)
 
     def bottom_rod(self, next_yugan=0):
         """检查鱼竿状态, 水底杆"""
@@ -591,7 +590,7 @@ class Rf4Window(Window, Rf4StatePatch):
                     return
 
                 """不在Home页面，那么进入到上鱼页面，等待入户或者释放"""
-                while _state == State.Unknown:
+                while _state in State.Unknown:
                     self.try_ruhu()
                     time.sleep(1)
                     self.logger.info('bottom rod 等待入户操作')
@@ -601,8 +600,6 @@ class Rf4Window(Window, Rf4StatePatch):
                 self.auto_switch_shift()
             case _:
                 pass
-
-        return False
 
     def init_float_rod(self):
         # region = (568, 559, 729, 720)

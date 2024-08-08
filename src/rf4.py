@@ -422,7 +422,7 @@ class Rf4Window(Window, Rf4StatePatch):
                 self.place_spin_rod()
                 self.exit_wait_bite = False
 
-            case State.WaitBite | State.Home | State.Unknown:
+            case State.WaitBite | State.Home:
                 self.pull_line()
                 spin_time, wait_time = self.get_spin_and_wait_time()
                 if wait_time:
@@ -503,6 +503,7 @@ class Rf4Window(Window, Rf4StatePatch):
                         _state = self.get_rf4_status_client()  # 更新状态
                         self.to_state(_state)
             case _:
+                self.stop_all()
                 self.logger.info(state)
 
     def bottom_rod(self, next_yugan=0):

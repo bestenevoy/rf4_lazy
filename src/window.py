@@ -70,6 +70,8 @@ class Window(object):
 
     def show_window(self):
         """显示窗口"""
+        if self.hwnd == win32gui.GetForegroundWindow():
+            return
         win32gui.ShowWindow(self.hwnd, win32con.SW_SHOW)
         win32gui.SetForegroundWindow(self.hwnd)
 

@@ -16,8 +16,12 @@ import shutil
 import datetime
 import pathlib
 
-
 from .state import State
+
+
+class Rf4NotReadyError(Exception):
+    pass
+
 
 config = load_config()
 SetWindowPos = windll.user32.SetWindowPos
@@ -329,19 +333,19 @@ class Rf4Window(Window, Rf4StatePatch):
         self.stop_all(tag=f'status=>{State.Unassembled.name}')
         self.logger.info("鱼竿未就绪")
         self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-        exit(0)
+        raise Rf4NotReadyError
 
     def to_no_bait(self):
         """杆子未组装，或者鱼饵未装备"""
         self.stop_all(tag=f'status=>{State.NoBait.name}')
         self.logger.info("鱼饵未就绪，退出脚本模式")
-        exit(0)
+        raise Rf4NotReadyError
 
     def to_rod_breakdown(self):
         """杆子未组装，鱼饵未装备"""
         self.stop_all(tag=f'status=>{State.Breakdown}')
         self.logger.info("杆子未组装，可能已损坏，退出脚本模式")
-        exit(0)
+        raise Rf4NotReadyError
 
     def place_float_rod(self):
         # 放置手竿

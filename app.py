@@ -1,5 +1,5 @@
 import qdarkstyle
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Signal, Slot
 from PySide6.QtWidgets import QApplication, QMainWindow
 import argparse
 import time
@@ -67,7 +67,7 @@ class MainWindow(QMainWindow):
 
     def init_main_work(self):
         self.fish_thread = MainWorkThread(self)
-
+        self.fish_thread.exit_signal.connect(self.work_thread_stop)
         self.fish_thread.start()
 
     def onRadioButtonToggled(self):
@@ -81,6 +81,7 @@ class MainWindow(QMainWindow):
         else:
             self.work_thread_stop()
 
+    @Slot()
     def work_thread_stop(self):
         self.ui.power.setText("启动 F3")
         self.ui.select_mode.setEnabled(True)

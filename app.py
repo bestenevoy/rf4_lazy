@@ -62,7 +62,7 @@ class MainWindow(QMainWindow):
         # 截图
 
         self.ui.screenshot.clicked.connect(self.screenshot)
-        # self.init_main_work()
+        self.init_main_work()
 
     def screenshot(self):
         screenshot_img_path = rf"./screenshots/{datetime.datetime.now().strftime('ss_rf4_%Y%m%d-%H%M%S.png')}"

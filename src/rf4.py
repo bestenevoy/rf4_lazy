@@ -173,7 +173,7 @@ class Rf4Window(Window, Rf4StatePatch):
 
     # 评估力度
     def eval_force(self):
-
+        """无边框 -10, -40, -9, -36"""
         if self.state != State.Bite:
             self.power_percent = 0
             return
@@ -182,49 +182,26 @@ class Rf4Window(Window, Rf4StatePatch):
         m_2_c = 232, 187, 0
         l_3_c = (206, 56, 21)  # ce3815
 
-        if _system == 'win10':
-            width = 900 - 648
-            # 三种个阶段，三种颜色
+        width = 900 - 648
+        # 三种个阶段，三种颜色
 
-            # 阶段3 849-900
-            for i in range(900, 849, -5):
-                if self.match_color((i, 778), l_3_c):
-                    self.power_percent = int((i - 648) / width * 100)
-                    return
+        # 阶段3 849-900
+        for i in range(900, 849, -5):
+            if self.match_color((i, 778), l_3_c):
+                self.power_percent = int((i - 648) / width * 100)
+                return
 
-            # 阶段2 781-849
-            for i in range(849, 781, -5):
-                if self.match_color((i, 778), m_2_c):
-                    self.power_percent = int((i - 648) / width * 100)
-                    return
+        # 阶段2 781-849
+        for i in range(849, 781, -5):
+            if self.match_color((i, 778), m_2_c):
+                self.power_percent = int((i - 648) / width * 100)
+                return
 
-            # 阶段1 648-781
-            for i in range(781, 648, -5):
-                if self.match_color((i, 778), f_1_c):
-                    self.power_percent = int((i - 648) / width * 100)
-                    return
-
-        if _system == 'win11':
-            """-10, -40, -9, -36"""
-            width = 900 - 648
-
-            # 阶段3 849-900
-            for i in range(890, 839, -5):
-                if self.match_color((i, 742), l_3_c):
-                    self.power_percent = int((i - 638) / width * 100)
-                    return
-
-            # 阶段2 781-849
-            for i in range(839, 771, -5):
-                if self.match_color((i, 742), m_2_c):
-                    self.power_percent = int((i - 638) / width * 100)
-                    return
-
-            # 阶段1 648-781
-            for i in range(771, 638, -5):
-                if self.match_color((i, 742), f_1_c):
-                    self.power_percent = int((i - 638) / width * 100)
-                    return
+        # 阶段1 648-781
+        for i in range(781, 648, -5):
+            if self.match_color((i, 778), f_1_c):
+                self.power_percent = int((i - 648) / width * 100)
+                return
 
     def update_body_power(self):
         """检测体力"""
@@ -589,9 +566,9 @@ class Rf4Window(Window, Rf4StatePatch):
                         self.stop_all()
                         self.to_state(State.WaitBite)
                         replace_bottom_rod()
-                    else:
-                        self.stop_all()
-                        self.to_state(_state)
+                        return
+                    self.stop_all()
+                    self.to_state(_state)
                     return
 
                 """不在Home页面，那么进入到上鱼页面，等待入户或者释放"""

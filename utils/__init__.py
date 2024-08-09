@@ -141,9 +141,7 @@ def random_path(point1, point2, n):
     abs_x_s = [i for i in range(abs_x)]
     abs_y_s = [i for i in range(abs_y)]
     if len(abs_x_s) < n - 1 or len(abs_y_s) < n - 1:
-        print("random_path error")
-        print(abs_x_s)
-        print(abs_y_s)
+        return zip([], [])
     random_X = random.choices(abs_x_s, k=n - 1)
     random_Y = random.choices(abs_y_s, k=n - 1)
 

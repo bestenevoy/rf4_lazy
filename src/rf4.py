@@ -17,6 +17,7 @@ import datetime
 import pathlib
 
 from .state import State
+from .desktop.app_state import AppState
 
 
 class Rf4NotReadyError(Exception):
@@ -99,6 +100,15 @@ class Rf4StatePatch(BaseWindow):
     def check_at_home(self):
         return self.locate_img(img_orc_path / 'home.png', confidence=0.6)
 
+    def check_is_mark(self):
+        return self.locate_img(img_orc_path / 'mark.png', confidence=0.6)
+
+    def check_is_mark_star(self):
+        pass
+
+    def check_is_mark_blue(self):
+        pass
+
     def is_fish_on_hook(self):
         region = self.expand_region(self.state_on_hook)
         return self.locate_img(img_orc_path / 'fish.png', region=region, confidence=0.7)
@@ -106,14 +116,14 @@ class Rf4StatePatch(BaseWindow):
 
 class Rf4Window(Window, Rf4StatePatch):
 
-    def __init__(self, logger, args):
+    def __init__(self, logger, args, app_state: AppState = None):
         super().__init__(logger)
         self.ganzi_status_offsets = [0x2CA83B0, 0xB8, 0x0, 0x10, 0x40, 0x1F8, 0x20, 0xC8, 0x90, 0xF0, 0xF0, 0x18]
         self.mem = None
         self.args = args
         self.is_pause = False
         self.power_percent = 0
-
+        self.app_state = app_state
         self.yugan_number = 0
 
         self.float_detect = None

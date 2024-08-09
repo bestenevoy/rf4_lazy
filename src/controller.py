@@ -18,3 +18,4 @@ class Controller():
         self.keyboard_3 = KeybordControl('3', mode=1, logger=logger)
         self.keyboard_shift = KeybordControl('shift', mode=1, logger=logger, hold=True)
         self.keyboard_space = KeybordControl('space', mode=1, logger=logger)
+        self.keyboard_backspace = KeybordControl('backspace', mode=1, logger=logger)

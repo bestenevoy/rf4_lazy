@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Rf4 Lazy</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <widget class="Line" name="line">
@@ -42,9 +42,9 @@
     <property name="currentIndex">
      <number>0</number>
     </property>
-    <widget class="QWidget" name="rod1">
+    <widget class="QWidget" name="base">
      <attribute name="title">
-      <string>Tab 1</string>
+      <string>基础</string>
      </attribute>
      <widget class="QGroupBox" name="select_mode">
       <property name="enabled">
@@ -109,6 +109,49 @@
         <bool>true</bool>
        </property>
       </widget>
+      <widget class="QCheckBox" name="unmarked_release_enabled">
+       <property name="geometry">
+        <rect>
+         <x>130</x>
+         <y>20</y>
+         <width>91</width>
+         <height>20</height>
+        </rect>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>91</width>
+         <height>20</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>91</width>
+         <height>20</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>不达标释放</string>
+       </property>
+      </widget>
+      <widget class="QPushButton" name="locate_window">
+       <property name="geometry">
+        <rect>
+         <x>124</x>
+         <y>240</y>
+         <width>91</width>
+         <height>24</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>校准窗口位置</string>
+       </property>
+      </widget>
+      <zorder>bottom_rod</zorder>
+      <zorder>float_rod</zorder>
+      <zorder>spin_rod</zorder>
+      <zorder>locate_window</zorder>
+      <zorder>unmarked_release_enabled</zorder>
      </widget>
     </widget>
     <widget class="QWidget" name="rod_2">

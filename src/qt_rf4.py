@@ -6,10 +6,10 @@ from .rf4 import Rf4Window, Rf4NotReadyError
 class MainWorkThread(QThread):
     exit_signal = Signal()
 
-    def __init__(self, parent):
+    def __init__(self, parent, app_state):
         super().__init__()
         self.root = parent
-        self.rf4 = Rf4Window(logger=self.root.logger, args=self.root.args)
+        self.rf4 = Rf4Window(logger=self.root.logger, args=self.root.args, app_state=app_state)
         self.exit = False
 
     def run(self):

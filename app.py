@@ -5,7 +5,8 @@ import argparse
 import time
 import keyboard
 import datetime
-from main_app_ui import Ui_MainWindow
+from src.desktop.main_app_ui import Ui_MainWindow
+from src.desktop.app_state import AppState
 from src.qt_rf4 import MainWorkThread
 from utils import load_config
 from utils import get_logger
@@ -43,6 +44,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self, logger, args):
         super(MainWindow, self).__init__()
+        self.app_state = AppState()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
@@ -56,17 +58,18 @@ class MainWindow(QMainWindow):
         self.ui.bottom_rod.toggled.connect(self.onRadioButtonToggled)
         self.ui.spin_rod.toggled.connect(self.onRadioButtonToggled)
         self.ui.float_rod.toggled.connect(self.onRadioButtonToggled)
+        self.ui.unmarked_release_enabled.toggled.connect(self.app_state.on_unmarked_release_enabled)
         # 截图
 
         self.ui.screenshot.clicked.connect(self.screenshot)
-        self.init_main_work()
+        # self.init_main_work()
 
     def screenshot(self):
         screenshot_img_path = rf"./screenshots/{datetime.datetime.now().strftime('ss_rf4_%Y%m%d-%H%M%S.png')}"
         self.fish_thread.rf4.save_screenshot(screenshot_img_path)
 
     def init_main_work(self):
-        self.fish_thread = MainWorkThread(self)
+        self.fish_thread = MainWorkThread(self, app_state=self.app_state)
         self.fish_thread.exit_signal.connect(self.work_thread_stop)
         self.fish_thread.start()
 

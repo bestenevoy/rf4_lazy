@@ -66,17 +66,24 @@ def debounce(fn: Callable, delay=1) -> Callable:
     """
     timeout: Timer = None
 
+    def _clear_timeout(*args, **kwargs):
+        nonlocal timeout
+        timeout = None
+
     def _debounce(*args, **kwargs):
         nonlocal timeout, delay
         if timeout is not None:
             timeout.cancel()
-        timeout = Timer(delay, fn, args, kwargs)
+        else:
+            fn(*args, **kwargs)
+        timeout = Timer(delay, _clear_timeout, args, kwargs)
         timeout.start()
 
     def cancel():
         nonlocal timeout
         if timeout is not None:
             timeout.cancel()
+            timeout = None
 
     return _debounce, cancel
 

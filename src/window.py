@@ -130,8 +130,16 @@ class Window(object):
         """
         hwnd = self.hwnd
         SetWindowPos(hwnd, 0, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER)
+        self.parse_window_position()
 
     def expand_region(self, region, padding=10):
         r = region
         p = padding
         return (r[0] - p, r[1] - p, r[2] + p, r[3] + p)
+
+    def center(self):
+        return (self.left + self.right) // 2, (self.top + self.bottom) // 2
+
+    def mouse_to_center(self):
+        x, y = self.center()
+        return pyautogui.moveTo(x, y)

@@ -269,6 +269,7 @@ class Rf4Window(Window, Rf4StatePatch):
         if self.check_space():
             time.sleep(0.5)
             self.stop_pull_line()
+            self.mouse_to_center()
             self.logger.info("鱼已入户")
             self.keyboard_space.press()
             time.sleep(0.5)
@@ -554,7 +555,7 @@ class Rf4Window(Window, Rf4StatePatch):
                     self.auto_switch_shift()
                     return
 
-                # time.sleep(1)
+                random_sleep(1000, 200)
                 self.stop_all()
                 at_home = self.check_at_home()
                 _state = self.get_rf4_status_client()  # 获取最新的状态
@@ -563,11 +564,9 @@ class Rf4Window(Window, Rf4StatePatch):
                     # 脱钩 停止拉杆
                     if _state == State.Home:
                         self.logger.debug('脱钩 停止拉杆')
-                        self.stop_all()
                         self.to_state(State.WaitBite)
                         replace_bottom_rod()
                         return
-                    self.stop_all()
                     self.to_state(_state)
                     return
 
@@ -578,8 +577,6 @@ class Rf4Window(Window, Rf4StatePatch):
                     self.logger.info('bottom rod 等待入户操作')
                     _state = self.get_rf4_status_client()  # 更新状态
 
-                self.eval_force()
-                self.auto_switch_shift()
             case _:
                 pass
 

@@ -11,6 +11,7 @@ from src.window import Window
 
 from utils import load_config
 from utils import get_logger
+from src.ai import trian, model
 
 config = load_config()
 
@@ -65,6 +66,9 @@ if __name__ == '__main__':
             rf4_window.show_window()
             time.sleep(4)
 
+        case 'mouseInfo':
+            pyautogui.mouseInfo()
+
         case 'spin':
             rf4_window.show_window()
             time.sleep(1)
@@ -80,9 +84,13 @@ if __name__ == '__main__':
                 time.sleep(0.1)
                 rf4_window.bottom_rod()
 
+        case 'train':
+            trian(model)
+
         case 'test':
-            rf4_window.show_window()
-            time.sleep(4)
+            trian(model, mode='best_float_model_aug_samples_200_20fps_01_low_loss_loss_289_acc_90', test_id=0)
+            trian(model, mode='best_float_model_aug_samples_200_20fps_01_low_loss_loss_289_acc_90', test_id=1)
+            trian(model, mode='best_float_model_aug_samples_200_20fps_01_low_loss_loss_289_acc_90', test_id=2)
 
         case 'crop':
             print(pyautogui.size())

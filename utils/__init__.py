@@ -1,3 +1,4 @@
+"""定义和脚本无关的工具类"""
 import logging
 import random
 from datetime import datetime

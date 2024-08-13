@@ -1,6 +1,7 @@
 """定义和脚本无关的工具类"""
 import logging
 import random
+import platform
 from datetime import datetime
 from threading import Timer
 from typing import Callable
@@ -25,7 +26,9 @@ def get_logger(level="INFO", name="rf4"):
     )
     logger = logging.getLogger(name)
     logger.setLevel(level=_level)
-    log_filename = datetime.now().strftime("rf4-%Y-%m-%d.log")
+    if not os.path.exists("./logs"):
+        os.mkdir("./logs")
+    log_filename = datetime.now().strftime("./logs/rf4-%Y-%m-%d.log")
     handler = logging.FileHandler(log_filename, encoding="utf-8")
     handler.setLevel(_level)
     formatter = logging.Formatter(
@@ -213,3 +216,9 @@ def load_config():
         merge_dicts(global_config, local_config)
 
     return global_config
+
+
+def get_system():
+    os_name = platform.platform()
+    _system = 'win11' if os_name.startswith('Windows-11') else 'win10'
+    return _system

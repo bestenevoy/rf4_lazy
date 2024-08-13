@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>268</width>
+    <width>279</width>
     <height>480</height>
    </rect>
   </property>
@@ -14,20 +14,7 @@
    <string>Rf4 Lazy</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="Line" name="line">
-    <property name="geometry">
-     <rect>
-      <x>0</x>
-      <y>310</y>
-      <width>621</width>
-      <height>20</height>
-     </rect>
-    </property>
-    <property name="orientation">
-     <enum>Qt::Orientation::Horizontal</enum>
-    </property>
-   </widget>
-   <widget class="QTabWidget" name="tabWidget">
+   <widget class="QTabWidget" name="main">
     <property name="geometry">
      <rect>
       <x>0</x>
@@ -60,9 +47,6 @@
       </property>
       <property name="title">
        <string>选择模式</string>
-      </property>
-      <property name="alignment">
-       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
       </property>
       <widget class="QRadioButton" name="bottom_rod">
        <property name="geometry">
@@ -154,10 +138,126 @@
       <zorder>unmarked_release_enabled</zorder>
      </widget>
     </widget>
-    <widget class="QWidget" name="rod_2">
+    <widget class="QWidget" name="bottom_tab">
      <attribute name="title">
-      <string>Tab 2</string>
+      <string>水底杆</string>
      </attribute>
+     <widget class="QLabel" name="bottom_power_label">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>10</y>
+        <width>53</width>
+        <height>15</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>力度</string>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="bottom_power">
+      <property name="geometry">
+       <rect>
+        <x>50</x>
+        <y>10</y>
+        <width>113</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="contextMenuPolicy">
+       <enum>Qt::ContextMenuPolicy::NoContextMenu</enum>
+      </property>
+      <property name="maxLength">
+       <number>3</number>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="bottom_rod_interval">
+      <property name="geometry">
+       <rect>
+        <x>50</x>
+        <y>40</y>
+        <width>113</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="contextMenuPolicy">
+       <enum>Qt::ContextMenuPolicy::NoContextMenu</enum>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+      <property name="maxLength">
+       <number>3</number>
+      </property>
+     </widget>
+     <widget class="QLabel" name="bottom_power_label_2">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>40</y>
+        <width>53</width>
+        <height>15</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>轮询</string>
+      </property>
+     </widget>
+     <widget class="QCheckBox" name="enable_bottom_poll">
+      <property name="enabled">
+       <bool>true</bool>
+      </property>
+      <property name="geometry">
+       <rect>
+        <x>170</x>
+        <y>40</y>
+        <width>80</width>
+        <height>19</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>启用轮询</string>
+      </property>
+     </widget>
+     <zorder>bottom_power_label</zorder>
+     <zorder>bottom_power</zorder>
+     <zorder>bottom_power_label_2</zorder>
+     <zorder>enable_bottom_poll</zorder>
+     <zorder>bottom_rod_interval</zorder>
+    </widget>
+    <widget class="QWidget" name="float_tab">
+     <attribute name="title">
+      <string>手竿</string>
+     </attribute>
+     <widget class="QLabel" name="float_power_label">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>10</y>
+        <width>53</width>
+        <height>15</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>力度</string>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="float_power">
+      <property name="geometry">
+       <rect>
+        <x>50</x>
+        <y>10</y>
+        <width>113</width>
+        <height>21</height>
+       </rect>
+      </property>
+      <property name="contextMenuPolicy">
+       <enum>Qt::ContextMenuPolicy::NoContextMenu</enum>
+      </property>
+      <property name="maxLength">
+       <number>3</number>
+      </property>
+     </widget>
     </widget>
    </widget>
    <widget class="QPushButton" name="power">
@@ -234,8 +334,8 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>268</width>
-     <height>33</height>
+     <width>279</width>
+     <height>21</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuRf4">

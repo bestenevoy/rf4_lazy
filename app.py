@@ -1,5 +1,6 @@
 import qdarkstyle
 from PySide6.QtCore import Signal, Slot
+from PySide6.QtGui import QCloseEvent, QIntValidator
 from PySide6.QtWidgets import QApplication, QMainWindow
 import argparse
 import time
@@ -42,12 +43,12 @@ class MainWindow(QMainWindow):
     start_signal = Signal(str)
     stop_signal = Signal()
 
-    def __init__(self, logger, args):
+    def __init__(self, logger, args, app_state: AppState):
         super(MainWindow, self).__init__()
-        self.app_state = AppState()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
 
+        self.app_state = app_state
         self.args = args
         self.logger = logger
         self.running = False
@@ -61,6 +62,22 @@ class MainWindow(QMainWindow):
         self.ui.unmarked_release_enabled.toggled.connect(self.app_state.on_unmarked_release_enabled)
         # 截图
 
+        # 水底
+        self.ui.bottom_power.setValidator(QIntValidator(0, 200))
+        self.ui.bottom_power.setText(str(self.app_state.bottom_power))
+        self.ui.bottom_power.textChanged.connect(self.app_state.on_bottom_power_changed)
+
+        self.ui.bottom_rod_interval.setValidator(QIntValidator(20, 300))
+        self.ui.bottom_rod_interval.setText(str(self.app_state.bottom_rod_interval))
+        self.ui.bottom_rod_interval.textChanged.connect(self.app_state.on_bottom_rod_interval_changed)
+
+        self.ui.enable_bottom_poll.setChecked(self.app_state.enable_bottom_poll)
+        self.ui.enable_bottom_poll.toggled.connect(self.app_state.on_enable_bottom_poll_changed)
+
+        self.ui.float_power.setValidator(QIntValidator(0, 200))
+        self.ui.float_power.setText(str(self.app_state.float_power))
+        self.ui.float_power.textChanged.connect(self.app_state.on_float_power_changed)
+
         self.ui.screenshot.clicked.connect(self.screenshot)
         self.init_main_work()
 
@@ -72,6 +89,10 @@ class MainWindow(QMainWindow):
         self.fish_thread = MainWorkThread(self, app_state=self.app_state)
         self.fish_thread.exit_signal.connect(self.work_thread_stop)
         self.fish_thread.start()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self.app_state.save_state()
+        return super().closeEvent(event)
 
     def onRadioButtonToggled(self):
         radioButton = self.sender()
@@ -105,14 +126,14 @@ if __name__ == "__main__":
     import sys
 
     config = load_config()
-
     logger = get_logger(name="App", level=config["game"]["logger_level"])
-
+    app_state = AppState()
+    app_state.load_state()
     app = QApplication(sys.argv)
 
     # setup stylesheet
     app.setStyleSheet(qdarkstyle.load_stylesheet_pyside6())
-    main_window = MainWindow(logger, args)
+    main_window = MainWindow(logger, args, app_state)
     keyboard.add_hotkey(hotkey_stop, main_window.work_thread_stop)
     keyboard.add_hotkey(hotkey_start, main_window.work_thread_start)
 

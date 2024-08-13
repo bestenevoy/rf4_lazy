@@ -1,20 +1,20 @@
-import pyautogui
-from utils import random_delay_ms, MouseShake, random_sleep
-from utils import debounce as rf4_debounce
-from utils.memkit import Process as Rf4Process
+import os
 import time
-import platform
+import shutil
+import pathlib
+import datetime
 from ctypes import windll
+
+import pyautogui
 from src.ai import FloatRodDetect
 from src.window import Window as BaseWindow
 from src.controller import Controller
 from utils import load_config
-from utils.rf_util import is_night, calculate_time
+from utils import debounce as rf4_debounce
+from utils import random_delay_ms, MouseShake, random_sleep
 from utils.timed import TimedStateController
-import os
-import shutil
-import datetime
-import pathlib
+from utils.memkit import Process as Rf4Process
+from utils.rf_util import is_night, calculate_time
 
 from .state import State
 from .desktop.app_state import AppState
@@ -37,11 +37,7 @@ SWP_NOZORDER = 0x0004
 language = config['game']['language']
 float_region_start_point = config['float_rod']['float_region_start']
 img_orc_path = pathlib.Path(__file__).parent.parent / 'media' / language
-float_force_percent = config['float_rod']['force_percent']
-bottom_force_percent = config['bottom_rod']['force_percent']
 
-os_name = platform.platform()
-_system = 'win11' if os_name.startswith('Windows-11') else 'win10'
 pyautogui.PAUSE = 0.1
 
 
@@ -101,13 +97,13 @@ class Rf4StatePatch(BaseWindow):
         return self.locate_img(img_orc_path / 'home.png', confidence=0.6)
 
     def check_is_mark(self):
-        return self.locate_img(img_orc_path / 'mark.png', confidence=0.6)
+        return self.locate_img(img_orc_path / 'mark.png', confidence=0.8)
 
     def check_is_mark_star(self):
-        pass
+        return self.locate_img(img_orc_path / 'mark_star.png', grayscale=False, confidence=0.95)
 
     def check_is_mark_blue(self):
-        pass
+        return self.locate_img(img_orc_path / 'mark_blue.png', grayscale=False, confidence=0.7)
 
     def is_fish_on_hook(self):
         region = self.expand_region(self.state_on_hook)
@@ -125,6 +121,7 @@ class Rf4Window(Window, Rf4StatePatch):
         self.power_percent = 0
         self.app_state = app_state
         self.yugan_number = 0
+        # self.bottom_rod_need_replace = False
 
         self.float_detect = None
         self.time_point = 0
@@ -137,6 +134,7 @@ class Rf4Window(Window, Rf4StatePatch):
         self._spin_times_len = 1
         self._now_index = 0
 
+        # 自动执行
         TimedStateController(1, self.parse_window_position)
         TimedStateController(10, self.keyboard_f.press, is_night)
 
@@ -280,7 +278,26 @@ class Rf4Window(Window, Rf4StatePatch):
             time.sleep(0.5)
             self.stop_pull_line()
             self.mouse_to_center()
+            time.sleep(1)
             self.logger.info("鱼已入户")
+            time_ = time.time()
+            if self.check_is_mark_blue():
+                self.logger.info("蓝冠鱼已上线！！！")
+                self.save_screenshot(f'./screenshots/blue_{time_}.png')
+                exit(0)
+            if self.check_is_mark_star():
+                self.logger.info("星鱼已上线！！！")
+                self.save_screenshot(f'./screenshots/star_{time_}.png')
+                time.sleep(5)
+            if self.check_is_mark():
+                self.logger.info("鱼已达标！！！")
+                # self.save_screenshot(f'./screenshot/mark_{time_}.png')
+            if not self.check_is_mark() and self.app_state.unmarked_release_enabled:
+                # self.keyboard_backspace.press()
+                self.save_screenshot(f'./screenshots/release_{time_}.png')
+            #     self.logger.info("未达标释放")
+            # else:
+            #     self.keyboard_space.press()
             self.keyboard_space.press()
             time.sleep(0.5)
             self.to_state(State.Home)
@@ -343,7 +360,7 @@ class Rf4Window(Window, Rf4StatePatch):
 
         self.pull_line()          # 出线
         # 模拟鼠标力度
-        random_sleep(calculate_time(float_force_percent) * 1000, 20)
+        random_sleep(calculate_time(self.app_state.float_power) * 1000, 20)
         self.stop_pull_line()     # 停止出线
         random_sleep(3000, 200)   # 等待出完线
         self.to_state(State.WaitBite)
@@ -363,10 +380,11 @@ class Rf4Window(Window, Rf4StatePatch):
 
     def place_bottom_rod(self):
         # 放置手竿
+        random_sleep(1000, 200)
         self.logger.info("放置手竿")
         self.pull_line()          # 出线
         # 模拟鼠标力度
-        random_sleep(calculate_time(bottom_force_percent) * 1000, 20)
+        random_sleep(calculate_time(self.app_state.bottom_power) * 1000, 20)
         self.stop_pull_line()     # 停止出线
         random_sleep(3000, 200)   # 等待出完线
         self.keyboard_x.press()
@@ -511,11 +529,11 @@ class Rf4Window(Window, Rf4StatePatch):
             state = self.get_rf4_status_client()
 
         def replace_bottom_rod():
+            self.logger.debug(f'call replace_bottom_rod|now state =>{self.state}')
+            # if self.bottom_rod_need_replace:
             self.stop_pull_line()
             self.keyboard_0.press()
-            if next_yugan == 1:
-                self.yugan_number = 1
-                self.keyboard_1.press()
+            self.bottom_rod_need_replace = False
 
         match state:
             case State.Unassembled:
@@ -561,6 +579,7 @@ class Rf4Window(Window, Rf4StatePatch):
                 if on_status:
                     # 鱼上钩
                     self.eval_force()
+                    self.pull_line()
                     self.pull_line_right()
                     self.auto_switch_shift()
                     return
@@ -574,7 +593,8 @@ class Rf4Window(Window, Rf4StatePatch):
                     # 脱钩 停止拉杆
                     if _state == State.Home:
                         self.logger.debug('脱钩 停止拉杆')
-                        self.to_state(State.WaitBite)
+                        self.to_state(State.Home)
+                        # TODO: 如果已经拉了一段时间，那么需要把线全部收完，再放杆，即状态重置。
                         replace_bottom_rod()
                         return
                     self.to_state(_state)
@@ -662,7 +682,6 @@ class Rf4Window(Window, Rf4StatePatch):
                     self.clear_temp(temp)
                     count = 0
                 if ai_is_hook:
-                    print('pull_line', ai_is_hook)
                     self.pull_line()
                     self.pull_line_right()
                 time.sleep(1.5)
@@ -696,7 +715,6 @@ class Rf4Window(Window, Rf4StatePatch):
                     _state = self.get_rf4_status_client()
                     while _state != state.Ready:
                         _state = self.get_rf4_status_client()
-                        print('check_status_ready', _state)
                         self.stop_pull_line_right()
                         time.sleep(1)
                     self.to_state(State.Ready)

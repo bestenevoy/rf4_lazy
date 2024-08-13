@@ -1,6 +1,6 @@
 import qdarkstyle
-from PySide6.QtCore import Signal, Slot
-from PySide6.QtGui import QCloseEvent, QIntValidator
+from PySide6.QtCore import Signal, Slot, Qt
+from PySide6.QtGui import QCloseEvent, QIntValidator, QIcon
 from PySide6.QtWidgets import QApplication, QMainWindow
 import argparse
 import time
@@ -55,7 +55,6 @@ class MainWindow(QMainWindow):
         self.rod_type = "spin_rod"
 
         self.fish_thread = None
-        self.ui.power.clicked.connect(self.run_or_stop)
         self.ui.bottom_rod.toggled.connect(self.onRadioButtonToggled)
         self.ui.spin_rod.toggled.connect(self.onRadioButtonToggled)
         self.ui.float_rod.toggled.connect(self.onRadioButtonToggled)
@@ -78,9 +77,13 @@ class MainWindow(QMainWindow):
         self.ui.float_power.setText(str(self.app_state.float_power))
         self.ui.float_power.textChanged.connect(self.app_state.on_float_power_changed)
 
+        # button
         self.ui.screenshot.clicked.connect(self.screenshot)
-        self.init_main_work()
+        self.ui.power.clicked.connect(self.run_or_stop)
 
+        self.init_main_work()
+        self.attach_game_window()
+        
     def screenshot(self):
         screenshot_img_path = rf"./screenshots/{datetime.datetime.now().strftime('ss_rf4_%Y%m%d-%H%M%S.png')}"
         self.fish_thread.rf4.save_screenshot(screenshot_img_path)
@@ -89,6 +92,9 @@ class MainWindow(QMainWindow):
         self.fish_thread = MainWorkThread(self, app_state=self.app_state)
         self.fish_thread.exit_signal.connect(self.work_thread_stop)
         self.fish_thread.start()
+
+        # button
+        self.ui.button_show_window.clicked.connect(self.fish_thread.rf4.show_window)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.app_state.save_state()
@@ -121,6 +127,9 @@ class MainWindow(QMainWindow):
             self.running = True
             self.ui.select_mode.setEnabled(False)
 
+    def attach_game_window(self):
+        self.move(self.fish_thread.rf4.right, self.fish_thread.rf4.top)
+
 
 if __name__ == "__main__":
     import sys
@@ -130,10 +139,13 @@ if __name__ == "__main__":
     app_state = AppState()
     app_state.load_state()
     app = QApplication(sys.argv)
-
     # setup stylesheet
     app.setStyleSheet(qdarkstyle.load_stylesheet_pyside6())
     main_window = MainWindow(logger, args, app_state)
+
+    main_window.setWindowIcon(QIcon('./media/favicon.ico'))
+    # ref https://www.jianshu.com/p/dde9363a9a53
+    main_window.setWindowFlags(Qt.WindowStaysOnTopHint)
     keyboard.add_hotkey(hotkey_stop, main_window.work_thread_stop)
     keyboard.add_hotkey(hotkey_start, main_window.work_thread_start)
 

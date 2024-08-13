@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>279</width>
+    <width>276</width>
     <height>480</height>
    </rect>
   </property>
@@ -41,8 +41,8 @@
        <rect>
         <x>0</x>
         <y>0</y>
-        <width>231</width>
-        <height>271</height>
+        <width>118</width>
+        <height>100</height>
        </rect>
       </property>
       <property name="title">
@@ -93,49 +93,57 @@
         <bool>true</bool>
        </property>
       </widget>
-      <widget class="QCheckBox" name="unmarked_release_enabled">
-       <property name="geometry">
-        <rect>
-         <x>130</x>
-         <y>20</y>
-         <width>91</width>
-         <height>20</height>
-        </rect>
-       </property>
-       <property name="minimumSize">
-        <size>
-         <width>91</width>
-         <height>20</height>
-        </size>
-       </property>
-       <property name="maximumSize">
-        <size>
-         <width>91</width>
-         <height>20</height>
-        </size>
-       </property>
-       <property name="text">
-        <string>不达标释放</string>
-       </property>
-      </widget>
-      <widget class="QPushButton" name="locate_window">
-       <property name="geometry">
-        <rect>
-         <x>124</x>
-         <y>240</y>
-         <width>91</width>
-         <height>24</height>
-        </rect>
-       </property>
-       <property name="text">
-        <string>校准窗口位置</string>
-       </property>
-      </widget>
-      <zorder>bottom_rod</zorder>
-      <zorder>float_rod</zorder>
-      <zorder>spin_rod</zorder>
-      <zorder>locate_window</zorder>
-      <zorder>unmarked_release_enabled</zorder>
+     </widget>
+     <widget class="QPushButton" name="button_locate_window">
+      <property name="geometry">
+       <rect>
+        <x>180</x>
+        <y>250</y>
+        <width>91</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>校准窗口位置</string>
+      </property>
+     </widget>
+     <widget class="QCheckBox" name="unmarked_release_enabled">
+      <property name="geometry">
+       <rect>
+        <x>180</x>
+        <y>0</y>
+        <width>91</width>
+        <height>20</height>
+       </rect>
+      </property>
+      <property name="minimumSize">
+       <size>
+        <width>91</width>
+        <height>20</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>91</width>
+        <height>20</height>
+       </size>
+      </property>
+      <property name="text">
+       <string>不达标释放</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="button_show_window">
+      <property name="geometry">
+       <rect>
+        <x>180</x>
+        <y>220</y>
+        <width>91</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>显示窗口</string>
+      </property>
      </widget>
     </widget>
     <widget class="QWidget" name="bottom_tab">
@@ -334,7 +342,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>279</width>
+     <width>276</width>
      <height>21</height>
     </rect>
    </property>

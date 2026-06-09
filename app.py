@@ -83,7 +83,7 @@ class MainWindow(QMainWindow):
 
         self.init_main_work()
         self.attach_game_window()
-        
+
     def screenshot(self):
         screenshot_img_path = rf"./screenshots/{datetime.datetime.now().strftime('ss_rf4_%Y%m%d-%H%M%S.png')}"
         self.fish_thread.rf4.save_screenshot(screenshot_img_path)
@@ -94,7 +94,7 @@ class MainWindow(QMainWindow):
         self.fish_thread.start()
 
         # button
-        self.ui.button_show_window.clicked.connect(self.fish_thread.rf4.show_window)
+        # self.ui.button_show_window.clicked.connect(self.fish_thread.rf4.show_window)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.app_state.save_state()

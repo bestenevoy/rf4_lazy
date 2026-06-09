@@ -369,6 +369,14 @@ def trian(model, mode="train", test_id=1):
 
 class FloatRodDetect(object):
     def __init__(self, region=[], model_path='./models/best_float_model_10fps_01_height_acc.pth', rf4_window=None):
+        """
+        初始化FloatRodDetect对象
+        
+        Args:
+            region (list): 检测区域的坐标列表，默认为空
+            model_path (str): 模型文件路径，默认为'./models/best_float_model_10fps_01_height_acc.pth'
+            rf4_window: RF4窗口对象，默认为None
+        """
         model.load_state_dict(torch.load(model_path))
         self.model = model.to('cuda')
         self.rf4_window = rf4_window

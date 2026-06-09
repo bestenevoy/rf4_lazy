@@ -15,6 +15,7 @@ class MainWorkThread(QThread):
         super().__init__()
         self.root = parent
         self.app_state = app_state
+        self.logger = self.root.logger
         self.rf4 = Rf4Window(logger=self.root.logger, args=self.root.args, app_state=app_state)
         self.exit = False
         self.is_hook = False  # 是否可能上钩
@@ -81,6 +82,7 @@ class MainWorkThread(QThread):
                                     continue
                             self.rf4.to_state(State.Bite)
                         if self.is_hook:
+                            print("?????")
                             # 只要按下1，2，3, is_hook 必定为 True
                             self.rf4.bottom_rod()
                     case _:
